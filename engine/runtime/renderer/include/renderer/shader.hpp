@@ -1,5 +1,5 @@
 #pragma once
-#include "resource.hpp"
+#include "renderer_resource.hpp"
 
 namespace Engine::Renderer {
   class Shader: public RendererResource {

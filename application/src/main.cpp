@@ -3,6 +3,9 @@
 #include <graphics/graphics_application.hpp>
 #include <graphics/graphics_window.hpp>
 #include <game/game_viewport_manager.hpp>
+#include <core/shared_pointer.hpp>
+#include <renderer/scene_renderer.hpp>
+#include <renderer/ui_renderer.hpp>
 
 int main() {
   bool exitRequested = false;
@@ -12,6 +15,9 @@ int main() {
   });
 
   const auto rendererContext = Engine::SharedPtr<Engine::Renderer::RendererContext>::create();
+  const auto sceneRenderer = Engine::SharedPtr<Engine::Renderer::SceneRenderer>::create(rendererContext);
+  const auto uiRenderer = Engine::SharedPtr<Engine::Renderer::UIRenderer>::create(rendererContext);
+
   const auto application = Engine::Application::GraphicsApplication(rendererContext);
 
   const auto viewportManager = Engine::Game::GameViewportManager(rendererContext);

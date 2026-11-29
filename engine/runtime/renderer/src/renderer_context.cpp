@@ -56,17 +56,51 @@ namespace Engine::Renderer {
     checkNri(nri::nriCreateDevice(deviceDesc, renderingDevice));
 
     try {
-      checkNri(nri::nriGetInterface(
-        *renderingDevice,
+      const auto loadInterface = [this](const char *name, size_t size, void *interface) {
+        checkNri(nri::nriGetInterface(*renderingDevice, name, size, interface));
+      };
+      const auto loadOptionalInterface = [this](const char *name, size_t size, void *interface) {
+        const nri::Result result = nri::nriGetInterface(*renderingDevice, name, size, interface);
+        if (result != nri::Result::UNSUPPORTED)
+          checkNri(result);
+      };
+
+      loadInterface(
         NRI_INTERFACE(nri::CoreInterface),
         static_cast<nri::CoreInterface*>(this)
-      ));
-
-      checkNri(nri::nriGetInterface(
-        *renderingDevice,
+      );
+      loadOptionalInterface(
+        NRI_INTERFACE(nri::DescriptorHeapInterface),
+        static_cast<nri::DescriptorHeapInterface*>(this)
+      );
+      loadInterface(
+        NRI_INTERFACE(nri::HelperInterface),
+        static_cast<nri::HelperInterface*>(this)
+      );
+      loadOptionalInterface(
+        NRI_INTERFACE(nri::LowLatencyInterface),
+        static_cast<nri::LowLatencyInterface*>(this)
+      );
+      loadOptionalInterface(
+        NRI_INTERFACE(nri::MeshShaderInterface),
+        static_cast<nri::MeshShaderInterface*>(this)
+      );
+      loadOptionalInterface(
+        NRI_INTERFACE(nri::RayTracingInterface),
+        static_cast<nri::RayTracingInterface*>(this)
+      );
+      loadInterface(
+        NRI_INTERFACE(nri::StreamerInterface),
+        static_cast<nri::StreamerInterface*>(this)
+      );
+      loadInterface(
         NRI_INTERFACE(nri::SwapChainInterface),
         static_cast<nri::SwapChainInterface*>(this)
-      ));
+      );
+      loadInterface(
+        NRI_INTERFACE(nri::UpscalerInterface),
+        static_cast<nri::UpscalerInterface*>(this)
+      );
     } catch (...) {
       nri::nriDestroyDevice(renderingDevice);
       throw;

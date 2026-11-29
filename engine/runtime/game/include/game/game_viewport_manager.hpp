@@ -1,6 +1,5 @@
 #pragma once
 #include <cstdint>
-#include <memory>
 #include <unordered_map>
 #include <NRI.h>
 #include <core/shared_pointer.hpp>
@@ -15,7 +14,7 @@ namespace Engine::Renderer {
   class RendererContext;
 }
 
-namespace Engine::Scene {
+namespace Engine::World {
   class SceneRenderer;
 }
 
@@ -33,12 +32,10 @@ namespace Engine::Game {
     private:
       struct SwapChain;
 
-      std::unique_ptr<Scene::SceneRenderer> sceneRenderer;
-      // mutable std::unique_ptr<Application::UIRenderer> uiRenderer;
-
       mutable std::unordered_map<const SharedPtr<Application::GraphicsWindow>*, SwapChain> swapChains;
       nri::Queue *graphicsQueue;
       nri::Fence *frameFence;
+      nri::Buffer *geometryBuffer = nullptr;
       mutable uint64_t frameCount = 0;
 
       SharedPtr<Renderer::RendererContext> rendererContext;

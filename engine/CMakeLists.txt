@@ -2,6 +2,7 @@ include("cmake/engine_module.cmake")
 
 # Macros that will be used by the different modules
 add_library(engine-options INTERFACE)
+add_library(engine::options ALIAS engine-options)
 target_compile_features(engine-options INTERFACE cxx_std_20)
 
 if(WIN32)
@@ -31,14 +32,6 @@ endif()
 add_subdirectory(thirdparty)
 
 add_library(engine-shaders INTERFACE)
-file(GLOB_RECURSE shaders CONFIGURE_DEPENDS "runtime/*.slang" "application/*.slang")
-foreach(shader IN LISTS shaders)
-    add_shader_target(
-        "${shader}"
-        "${${CMAKE_PROJECT_NAME}_SHADERS_DIRECTORY}"
-        engine-shaders
-    )
-endforeach()
 
 
 # Linking modules
@@ -49,7 +42,7 @@ add_subdirectory(runtime/application)
 add_subdirectory(runtime/events)
 
 add_subdirectory(runtime/game)
-add_subdirectory(runtime/scene)
+add_subdirectory(runtime/world)
 
 add_subdirectory(runtime/graphics)
 
@@ -69,7 +62,7 @@ target_link_libraries(
     engine-math
     engine-renderer
     engine-rhi
-    engine-scene
+    engine-world
 )
 
 target_compile_definitions(

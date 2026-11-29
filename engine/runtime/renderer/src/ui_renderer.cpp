@@ -1,9 +1,8 @@
-#include <scene/scene_renderer.hpp>
-#include <graphics/ui/ui_renderer.hpp>
+#include <renderer/scene_renderer.hpp>
+#include <renderer/ui_renderer.hpp>
 
-namespace Engine::Application {
-  UIRenderer::UIRenderer(const SharedPtr<Renderer::RendererContext> &rendererContext):
-  sceneRenderer(std::make_unique<Scene::SceneRenderer>(rendererContext)) {
+namespace Engine::Renderer {
+  UIRenderer::UIRenderer(const SharedPtr<RendererContext> &rendererContext) {
   }
 
   UIRenderer::~UIRenderer() = default;

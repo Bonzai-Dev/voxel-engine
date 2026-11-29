@@ -11,10 +11,60 @@
 
 #include <graphics/graphics_window.hpp>
 #include <renderer/renderer_context.hpp>
-#include <scene/scene_renderer.hpp>
 #include <game/game_viewport_manager.hpp>
 
+#include "renderer/mesh.hpp"
+
 namespace {
+  const Engine::Renderer::Mesh cubeMesh {
+    {
+      // Front
+      {{-0.5f, -0.5f,  0.5f}, {0.0f, 0.0f}},
+      {{ 0.5f, -0.5f,  0.5f}, {1.0f, 0.0f}},
+      {{ 0.5f,  0.5f,  0.5f}, {1.0f, 1.0f}},
+      {{-0.5f,  0.5f,  0.5f}, {0.0f, 1.0f}},
+
+      // Back
+      {{ 0.5f, -0.5f, -0.5f}, {0.0f, 0.0f}},
+      {{-0.5f, -0.5f, -0.5f}, {1.0f, 0.0f}},
+      {{-0.5f,  0.5f, -0.5f}, {1.0f, 1.0f}},
+      {{ 0.5f,  0.5f, -0.5f}, {0.0f, 1.0f}},
+
+      // Right
+      {{ 0.5f, -0.5f,  0.5f}, {0.0f, 0.0f}},
+      {{ 0.5f, -0.5f, -0.5f}, {1.0f, 0.0f}},
+      {{ 0.5f,  0.5f, -0.5f}, {1.0f, 1.0f}},
+      {{ 0.5f,  0.5f,  0.5f}, {0.0f, 1.0f}},
+
+      // Left
+      {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0f}},
+      {{-0.5f, -0.5f,  0.5f}, {1.0f, 0.0f}},
+      {{-0.5f,  0.5f,  0.5f}, {1.0f, 1.0f}},
+      {{-0.5f,  0.5f, -0.5f}, {0.0f, 1.0f}},
+
+      // Top
+      {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}},
+      {{ 0.5f,  0.5f,  0.5f}, {1.0f, 0.0f}},
+      {{ 0.5f,  0.5f, -0.5f}, {1.0f, 1.0f}},
+      {{-0.5f,  0.5f, -0.5f}, {0.0f, 1.0f}},
+
+      // Bottom
+      {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0f}},
+      {{ 0.5f, -0.5f, -0.5f}, {1.0f, 0.0f}},
+      {{ 0.5f, -0.5f,  0.5f}, {1.0f, 1.0f}},
+      {{-0.5f, -0.5f,  0.5f}, {0.0f, 1.0f}},
+    },
+    {
+      0, 1, 2, 0, 2, 3,
+      4, 5, 6, 4, 6, 7,
+      8, 9, 10, 8, 10, 11,
+      12, 13, 14, 12, 14, 15,
+      16, 17, 18, 16, 18, 19,
+      20, 21, 22, 20, 22, 23,
+    },
+    "cube"
+  };
+
   using namespace Engine;
 
   nri::Window getNriWindow(const Application::PlatformWindow *window) {
@@ -69,6 +119,9 @@ namespace {
 namespace Engine::Game {
   struct Frame {
     nri::Texture *texture = nullptr;
+    nri::Texture *depthTexture = nullptr;
+
+    nri::Descriptor* depthAttachment = nullptr;
     nri::Descriptor *colorAttachment = nullptr;
 
     nri::Fence *acquireSemaphore = nullptr;
@@ -93,9 +146,44 @@ namespace Engine::Game {
     rendererContext(rendererContext) {
     rendererContext->GetQueue(rendererContext->getDevice(), nri::QueueType::GRAPHICS, 0, graphicsQueue);
     (rendererContext->CreateFence(rendererContext->getDevice(), {}, frameFence));
+
+    const uint64_t vertexDataSize = cubeMesh.vertices.size() * sizeof(Renderer::Vertex);
+    const uint64_t indexDataSize = cubeMesh.indices.size() * sizeof(uint32_t);
+
+    nri::BufferDesc bufferDesc = {};
+    bufferDesc.size = vertexDataSize + indexDataSize;
+    bufferDesc.usage = nri::BufferUsageBits::VERTEX | nri::BufferUsageBits::INDEX;
+
+    const nri::Result createResult = rendererContext->CreateCommittedBuffer(
+      rendererContext->getDevice(), nri::MemoryLocation::DEVICE, 0.0f, bufferDesc, geometryBuffer
+    );
+    if (createResult != nri::Result::SUCCESS)
+      throw std::runtime_error("Failed to create geometry buffer");
+
+    std::vector<uint8_t> geometryBufferData(vertexDataSize + indexDataSize);
+    std::memcpy(geometryBufferData.data(), cubeMesh.indices.data(), indexDataSize);
+    std::memcpy(geometryBufferData.data() + indexDataSize, cubeMesh.vertices.data(), vertexDataSize);
+
+    nri::BufferUploadDesc bufferData = {};
+    bufferData.buffer = geometryBuffer;
+    bufferData.data = geometryBufferData.data();
+    bufferData.after = {
+      nri::AccessBits::INDEX_BUFFER | nri::AccessBits::VERTEX_BUFFER,
+      nri::StageBits::INDEX_INPUT | nri::StageBits::VERTEX_SHADER
+    };
+
+    const nri::Result uploadResult = rendererContext->UploadData(
+      *graphicsQueue, nullptr, 0, &bufferData, 1
+    );
+    if (uploadResult != nri::Result::SUCCESS) {
+      rendererContext->DestroyBuffer(geometryBuffer);
+      geometryBuffer = nullptr;
+      throw std::runtime_error("Failed to upload geometry buffer");
+    }
   }
 
   GameViewportManager::~GameViewportManager() {
+    rendererContext->DestroyBuffer(geometryBuffer);
   }
 
   void GameViewportManager::render(const SharedPtr<Application::GraphicsWindow> &window) const {
@@ -136,17 +224,32 @@ namespace Engine::Game {
 
       rendererContext->CmdBarrier(*commandBuffer, barrierDesc);
 
-      nri::AttachmentDesc colorAttachmentDesc = {};
-      colorAttachmentDesc.descriptor = currentFrame.colorAttachment;
+      nri::AttachmentDesc colorAttachment = {};
+      colorAttachment.descriptor = currentFrame.colorAttachment;
+
+      nri::AttachmentDesc depthAttachment = {};
+      depthAttachment.descriptor = currentFrame.depthAttachment;
 
       nri::RenderingDesc renderingDesc = {};
       renderingDesc.colorNum = 1;
-      renderingDesc.colors = &colorAttachmentDesc;
+      renderingDesc.colors = &colorAttachment;
+      renderingDesc.depth = depthAttachment;
 
       rendererContext->CmdBeginRendering(*commandBuffer, renderingDesc);
       {
         rendererContext->CmdSetPipelineLayout(*commandBuffer, nri::BindPoint::GRAPHICS, *swapChain.pipelineLayout);
         rendererContext->CmdSetPipeline(*commandBuffer, *swapChain.pipeline);
+
+        const uint64_t indexDataSize = cubeMesh.indices.size() * sizeof(uint32_t);
+        rendererContext->CmdSetIndexBuffer(
+          *commandBuffer, *geometryBuffer, 0, nri::IndexType::UINT32
+        );
+
+        nri::VertexBufferDesc vertexBufferDesc = {};
+        vertexBufferDesc.buffer = geometryBuffer;
+        vertexBufferDesc.offset = indexDataSize;
+        vertexBufferDesc.stride = sizeof(Renderer::Vertex);
+        rendererContext->CmdSetVertexBuffers(*commandBuffer, 0, &vertexBufferDesc, 1);
 
         const nri::Viewport viewport = {
           0.0f, 0.0f,
@@ -161,7 +264,10 @@ namespace Engine::Game {
         };
         rendererContext->CmdSetScissors(*commandBuffer, &scissor, 1);
 
-        rendererContext->CmdDraw(*commandBuffer, {3, 1, 0, 0});
+        rendererContext->CmdDrawIndexed(
+          *commandBuffer,
+          {static_cast<uint32_t>(cubeMesh.indices.size()), 1, 0, 0, 0}
+        );
       }
     }
     rendererContext->CmdEndRendering(*commandBuffer);
@@ -225,58 +331,88 @@ namespace Engine::Game {
 
     uint32_t textureCount = 0;
     nri::Texture *const *textures = rendererContext->GetSwapChainTextures(*swapChain.swapChain, textureCount);
-
     swapChain.images.resize(textureCount);
 
     const nri::Format format = rendererContext->GetTextureDesc(*textures[0]).format;
-    for (uint32_t i = 0; i < textureCount; ++i) {
-      Frame &image = swapChain.images[i];
-      image.texture = textures[i];
 
-      const nri::TextureViewDesc viewDesc = {
-        image.texture, nri::TextureView::COLOR_ATTACHMENT, format
-      };
+    // Creating resources
+    {
+      nri::Format depthFormat = nri::GetSupportedDepthFormat(*rendererContext, rendererContext->getDevice(), 24, false);
+      for (uint32_t i = 0; i < textureCount; ++i) {
+        Frame &image = swapChain.images[i];
+        image.texture = textures[i];
 
-      rendererContext->CreateTextureView(viewDesc, image.colorAttachment);
+        {
+          const nri::TextureViewDesc viewDesc = {
+            image.texture, nri::TextureView::COLOR_ATTACHMENT, format
+          };
+          rendererContext->CreateTextureView(viewDesc, image.colorAttachment);
 
-      constexpr nri::FenceDesc semaphoreDesc = {nri::SWAPCHAIN_SEMAPHORE};
-      (rendererContext->CreateFence(rendererContext->getDevice(), semaphoreDesc, image.acquireSemaphore));
-      (rendererContext->CreateFence(rendererContext->getDevice(), semaphoreDesc, image.releaseSemaphore));
+          nri::TextureDesc textureDesc = {};
+          textureDesc.type = nri::TextureType::TEXTURE_2D;
+          textureDesc.usage = nri::TextureUsageBits::DEPTH_STENCIL_ATTACHMENT;
+          textureDesc.format = depthFormat;
+          textureDesc.width = static_cast<nri::Dim_t>(window->getWidth());
+          textureDesc.height = static_cast<nri::Dim_t>(window->getHeight());
+          textureDesc.mipNum = 1;
 
-      (rendererContext->CreateCommandAllocator(*graphicsQueue, image.commandAllocator));
-      (rendererContext->CreateCommandBuffer(*image.commandAllocator, image.commandBuffer));
+          rendererContext->CreateTexture(rendererContext->getDevice(), textureDesc, image.depthTexture);
+        }
+
+        {
+          constexpr nri::FenceDesc semaphoreDesc = {nri::SWAPCHAIN_SEMAPHORE};
+          (rendererContext->CreateFence(rendererContext->getDevice(), semaphoreDesc, image.acquireSemaphore));
+          (rendererContext->CreateFence(rendererContext->getDevice(), semaphoreDesc, image.releaseSemaphore));
+
+          (rendererContext->CreateCommandAllocator(*graphicsQueue, image.commandAllocator));
+          (rendererContext->CreateCommandBuffer(*image.commandAllocator, image.commandBuffer));
+        }
+      }
     }
 
-    /// Creating pipeline TEMPORARY
-    nri::PipelineLayoutDesc layoutDesc = {};
-    layoutDesc.shaderStages = nri::StageBits::VERTEX_SHADER | nri::StageBits::FRAGMENT_SHADER;
-    (rendererContext->CreatePipelineLayout(rendererContext->getDevice(), layoutDesc, swapChain.pipelineLayout));
+    {
+      /// Creating pipeline TEMPORARY
+      nri::PipelineLayoutDesc layoutDesc = {};
+      layoutDesc.shaderStages = nri::StageBits::VERTEX_SHADER | nri::StageBits::FRAGMENT_SHADER;
+      (rendererContext->CreatePipelineLayout(rendererContext->getDevice(), layoutDesc, swapChain.pipelineLayout));
 
-    const std::vector<std::uint8_t> vertexBytecode = Core::FileSystem::readBytes(
-      "resources/shaders/triangle_vertex.spv"
-    );
-    const std::vector<std::uint8_t> fragmentBytecode = Core::FileSystem::readBytes(
-      "resources/shaders/triangle_fragment.spv"
-    );
-    const nri::ShaderDesc shaders[] = {
-      {nri::StageBits::VERTEX_SHADER, vertexBytecode.data(), vertexBytecode.size(), "main"},
-      {nri::StageBits::FRAGMENT_SHADER, fragmentBytecode.data(), fragmentBytecode.size(), "main"}
-    };
+      const std::vector<uint8_t> vertexBytecode = Core::FileSystem::readBytes(
+        "resources/shaders/triangle_vertex.spv"
+      );
+      const std::vector<uint8_t> fragmentBytecode = Core::FileSystem::readBytes(
+        "resources/shaders/triangle_fragment.spv"
+      );
+      const nri::ShaderDesc shaders[] = {
+        {nri::StageBits::VERTEX_SHADER, vertexBytecode.data(), vertexBytecode.size(), "main"},
+        {nri::StageBits::FRAGMENT_SHADER, fragmentBytecode.data(), fragmentBytecode.size(), "main"}
+      };
 
-    nri::GraphicsPipelineDesc pipelineDesc = {};
-    pipelineDesc.pipelineLayout = swapChain.pipelineLayout;
-    pipelineDesc.inputAssembly.topology = nri::Topology::TRIANGLE_LIST;
-    pipelineDesc.rasterization.fillMode = nri::FillMode::SOLID;
-    pipelineDesc.rasterization.cullMode = nri::CullMode::NONE;
+      const nri::VertexAttributeDesc vertexAttribute = {
+        {"POSITION", 0}, {0}, offsetof(Renderer::Vertex, position), nri::Format::RGB32_SFLOAT, 0
+      };
+      const nri::VertexStreamDesc vertexStream = {
+        0, nri::VertexStreamStepRate::PER_VERTEX, sizeof(Renderer::Vertex)
+      };
+      const nri::VertexInputDesc vertexInput = {
+        &vertexAttribute, 1, &vertexStream, 1
+      };
 
-    nri::ColorAttachmentDesc colorDesc = {};
-    colorDesc.format = format;
-    colorDesc.colorWriteMask = nri::ColorWriteBits::RGBA;
-    pipelineDesc.outputMerger.colors = &colorDesc;
-    pipelineDesc.outputMerger.colorNum = 1;
-    pipelineDesc.shaders = shaders;
-    pipelineDesc.shaderNum = 2;
+      nri::GraphicsPipelineDesc pipelineDesc = {};
+      pipelineDesc.pipelineLayout = swapChain.pipelineLayout;
+      pipelineDesc.vertexInput = &vertexInput;
+      pipelineDesc.inputAssembly.topology = nri::Topology::TRIANGLE_LIST;
+      pipelineDesc.rasterization.fillMode = nri::FillMode::WIREFRAME;
+      pipelineDesc.rasterization.cullMode = nri::CullMode::NONE;
 
-    (rendererContext->CreateGraphicsPipeline(rendererContext->getDevice(), pipelineDesc, swapChain.pipeline));
+      nri::ColorAttachmentDesc colorDesc = {};
+      colorDesc.format = format;
+      colorDesc.colorWriteMask = nri::ColorWriteBits::RGBA;
+      pipelineDesc.outputMerger.colors = &colorDesc;
+      pipelineDesc.outputMerger.colorNum = 1;
+      pipelineDesc.shaders = shaders;
+      pipelineDesc.shaderNum = 2;
+
+      (rendererContext->CreateGraphicsPipeline(rendererContext->getDevice(), pipelineDesc, swapChain.pipeline));
+    }
   }
 }

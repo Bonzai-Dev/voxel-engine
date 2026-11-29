@@ -1,6 +1,6 @@
 #pragma once
 #include <NRI.h>
-#include "resource.hpp"
+#include "renderer_resource.hpp"
 #include "Extensions/NRIDescriptorHeap.h"
 #include "Extensions/NRIHelper.h"
 #include "Extensions/NRILowLatency.h"

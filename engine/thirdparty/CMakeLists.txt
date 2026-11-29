@@ -1,4 +1,5 @@
 add_library(engine-thirdparty INTERFACE)
+add_library(engine::thirdparty ALIAS engine-thirdparty)
 
 # SDL
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)

@@ -9,7 +9,7 @@ namespace Engine::Application {
   class UIRenderer;
 }
 
-namespace Engine::Scene {
+namespace Engine::World {
   class SceneRenderer;
 }
 

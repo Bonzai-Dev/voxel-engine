@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <unordered_map>
+#include <vector>
 #include <NRI.h>
 #include <core/shared_pointer.hpp>
 #include <graphics/viewport_manager.hpp>
@@ -37,6 +38,8 @@ namespace Engine::Game {
       nri::Fence *frameFence;
       nri::Buffer *geometryBuffer = nullptr;
       mutable uint64_t frameCount = 0;
+
+      std::vector<nri::Memory*> memoryAllocations;
 
       SharedPtr<Renderer::RendererContext> rendererContext;
   };

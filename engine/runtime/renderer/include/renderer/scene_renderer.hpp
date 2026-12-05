@@ -11,7 +11,7 @@ namespace Engine::Renderer {
 }
 
 namespace Engine::Renderer {
-  // TODO: Base class for other kinds of renderer
+  // TODO: Base class for other kinds of scene renderers
   class SceneRenderer: public RendererResource {
     public:
       explicit SceneRenderer(const SharedPtr<RendererContext> &rendererContext);

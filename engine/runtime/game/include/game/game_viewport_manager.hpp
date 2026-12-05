@@ -37,6 +37,9 @@ namespace Engine::Game {
       nri::Queue *graphicsQueue;
       nri::Fence *frameFence;
       nri::Buffer *geometryBuffer = nullptr;
+
+      nri::Buffer *sceneBuffer = nullptr;
+
       mutable uint64_t frameCount = 0;
 
       std::vector<nri::Memory*> memoryAllocations;

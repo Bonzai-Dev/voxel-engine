@@ -22,22 +22,24 @@ int main() {
 
   const auto viewportManager = Engine::Game::GameViewportManager(rendererContext);
 
-  Engine::Application::WindowOptions windowOptions = {};
-  windowOptions.title = "Game";
-  windowOptions.width  = 1920;
-  windowOptions.height = 1080;
-  windowOptions.focusWhenFirstShown = true;
-  windowOptions.fullScreen = true;
-  windowOptions.resizable = true;
+  {
+    Engine::Application::WindowOptions windowOptions = {};
+    windowOptions.title = "Game";
+    windowOptions.width  = 1920;
+    windowOptions.height = 1080;
+    windowOptions.focusWhenFirstShown = true;
+    windowOptions.fullScreen = true;
+    windowOptions.resizable = true;
 
-  const auto window = application.addWindow(Engine::SharedPtr<Engine::Application::GraphicsWindow>::create(windowOptions), true);
+    const auto window = application.addWindow(Engine::SharedPtr<Engine::Application::GraphicsWindow>::create(windowOptions), true);
 
-  viewportManager.createViewport(window);
+    viewportManager.createViewport(window);
 
-  while (!exitRequested) {
-    eventDispatcher.process();
-    application.pollInputs();
-    viewportManager.render(window);
+    while (!exitRequested) {
+      eventDispatcher.process();
+      application.pollInputs();
+      viewportManager.render(window);
+    }
   }
 
   return 0;

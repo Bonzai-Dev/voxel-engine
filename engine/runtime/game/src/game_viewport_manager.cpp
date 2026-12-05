@@ -12,10 +12,13 @@
 #include <graphics/graphics_window.hpp>
 #include <renderer/renderer_context.hpp>
 #include <game/game_viewport_manager.hpp>
+#include <world/scene.hpp>
 
 #include "renderer/mesh.hpp"
 
 namespace {
+  constexpr uint32_t framesInFlight = 3;
+
   const Engine::Renderer::Mesh triangleMesh {
     {
       {{-0.5f, -0.5f, 0.0f}, {0.0f, 0.0f}},
@@ -108,87 +111,90 @@ namespace Engine::Game {
     rendererContext->GetQueue(rendererContext->getDevice(), nri::QueueType::GRAPHICS, 0, graphicsQueue);
     (rendererContext->CreateFence(rendererContext->getDevice(), {}, frameFence));
 
-    const uint64_t vertexBufferSize = triangleMesh.vertices.size() * sizeof(Renderer::Vertex);
-    const uint64_t indexBufferSize = triangleMesh.indices.size() * sizeof(uint32_t);
+    // Vertex buffer
     {
-      nri::BufferDesc bufferDesc = {};
-      bufferDesc.size = vertexBufferSize + indexBufferSize;
-      bufferDesc.usage = nri::BufferUsageBits::VERTEX | nri::BufferUsageBits::INDEX;
+      const uint64_t vertexBufferSize = triangleMesh.vertices.size() * sizeof(Renderer::Vertex);
+      const uint64_t indexBufferSize = triangleMesh.indices.size() * sizeof(uint32_t);
+      {
+        nri::BufferDesc bufferDesc = {};
+        bufferDesc.size = vertexBufferSize + indexBufferSize;
+        bufferDesc.usage = nri::BufferUsageBits::VERTEX | nri::BufferUsageBits::INDEX;
 
-      rendererContext->CreateBuffer(rendererContext->getDevice(), bufferDesc, geometryBuffer);
+        rendererContext->CreateBuffer(rendererContext->getDevice(), bufferDesc, geometryBuffer);
 
-      nri::ResourceGroupDesc resourceGroupDesc = {};
-      resourceGroupDesc.memoryLocation = nri::MemoryLocation::DEVICE;
-      resourceGroupDesc.bufferNum = 1;
-      resourceGroupDesc.buffers = &geometryBuffer;
+        nri::ResourceGroupDesc resourceGroupDesc = {};
+        resourceGroupDesc.memoryLocation = nri::MemoryLocation::DEVICE;
+        resourceGroupDesc.bufferNum = 1;
+        resourceGroupDesc.buffers = &geometryBuffer;
 
-      const size_t allocationOffset = memoryAllocations.size();
-      const size_t allocationNum = rendererContext->CalculateAllocationNumber(
-        rendererContext->getDevice(), resourceGroupDesc
-      );
-      memoryAllocations.resize(allocationOffset + allocationNum, nullptr);
-      rendererContext->AllocateAndBindMemory(
-        rendererContext->getDevice(), resourceGroupDesc, memoryAllocations.data() + allocationOffset
-      );
-    }
+        const size_t allocationOffset = memoryAllocations.size();
+        const size_t allocationNum = rendererContext->CalculateAllocationNumber(
+          rendererContext->getDevice(), resourceGroupDesc
+        );
+        memoryAllocations.resize(allocationOffset + allocationNum, nullptr);
+        rendererContext->AllocateAndBindMemory(
+          rendererContext->getDevice(), resourceGroupDesc, memoryAllocations.data() + allocationOffset
+        );
+      }
 
-    {
-      nri::Buffer *staging = nullptr;
-      nri::BufferDesc stagingDesc = {};
-      stagingDesc.size = indexBufferSize + vertexBufferSize;
-      stagingDesc.usage = nri::BufferUsageBits::INDEX | nri::BufferUsageBits::VERTEX;
-      rendererContext->CreateBuffer(rendererContext->getDevice(), stagingDesc, staging);
-
-
-      nri::ResourceGroupDesc resourceGroupDesc = {};
-      resourceGroupDesc.memoryLocation = nri::MemoryLocation::DEVICE_UPLOAD;
-      resourceGroupDesc.bufferNum = 1;
-      resourceGroupDesc.buffers = &staging;
-      const size_t allocationOffset = memoryAllocations.size();
-      const size_t allocationNum = rendererContext->CalculateAllocationNumber(
-        rendererContext->getDevice(), resourceGroupDesc
-      );
-      memoryAllocations.resize(allocationOffset + allocationNum, nullptr);
-      rendererContext->AllocateAndBindMemory(
-        rendererContext->getDevice(), resourceGroupDesc, memoryAllocations.data() + allocationOffset
-      );
+      {
+        nri::Buffer *staging = nullptr;
+        nri::BufferDesc stagingDesc = {};
+        stagingDesc.size = indexBufferSize + vertexBufferSize;
+        stagingDesc.usage = nri::BufferUsageBits::INDEX | nri::BufferUsageBits::VERTEX;
+        rendererContext->CreateBuffer(rendererContext->getDevice(), stagingDesc, staging);
 
 
-      void *data = rendererContext->MapBuffer(*staging, 0, stagingDesc.size);
-      // Upload vertices first
-      memcpy(data, triangleMesh.vertices.data(), vertexBufferSize);
-      memcpy(static_cast<uint8_t*>(data) + vertexBufferSize, triangleMesh.indices.data(), indexBufferSize);
+        nri::ResourceGroupDesc resourceGroupDesc = {};
+        resourceGroupDesc.memoryLocation = nri::MemoryLocation::DEVICE_UPLOAD;
+        resourceGroupDesc.bufferNum = 1;
+        resourceGroupDesc.buffers = &staging;
+        const size_t allocationOffset = memoryAllocations.size();
+        const size_t allocationNum = rendererContext->CalculateAllocationNumber(
+          rendererContext->getDevice(), resourceGroupDesc
+        );
+        memoryAllocations.resize(allocationOffset + allocationNum, nullptr);
+        rendererContext->AllocateAndBindMemory(
+          rendererContext->getDevice(), resourceGroupDesc, memoryAllocations.data() + allocationOffset
+        );
 
-      rendererContext->UnmapBuffer(*staging);
 
-      nri::CommandAllocator *allocator = nullptr;
-      nri::CommandBuffer *commandBuffer = nullptr;
+        void *data = rendererContext->MapBuffer(*staging, 0, stagingDesc.size);
+        // Upload vertices first
+        memcpy(data, static_cast<const void*>(triangleMesh.vertices.data()), vertexBufferSize);
+        memcpy(static_cast<uint8_t*>(data) + vertexBufferSize, triangleMesh.indices.data(), indexBufferSize);
 
-      rendererContext->CreateCommandAllocator(*graphicsQueue, allocator);
-      rendererContext->CreateCommandBuffer(*allocator, commandBuffer);
-      rendererContext->BeginCommandBuffer(*commandBuffer, nullptr);
+        rendererContext->UnmapBuffer(*staging);
 
-      rendererContext->CmdCopyBuffer(
-        *commandBuffer,
-        *geometryBuffer,
-        0,
-        *staging,
-        0,
-        stagingDesc.size
-      );
+        nri::CommandAllocator *allocator = nullptr;
+        nri::CommandBuffer *commandBuffer = nullptr;
 
-      rendererContext->EndCommandBuffer(*commandBuffer);
+        rendererContext->CreateCommandAllocator(*graphicsQueue, allocator);
+        rendererContext->CreateCommandBuffer(*allocator, commandBuffer);
+        rendererContext->BeginCommandBuffer(*commandBuffer, nullptr);
 
-      nri::QueueSubmitDesc queueSubmitDesc = {};
-      queueSubmitDesc.commandBuffers = &commandBuffer;
-      queueSubmitDesc.commandBufferNum = 1;
-      rendererContext->QueueSubmit(*graphicsQueue, queueSubmitDesc);
+        rendererContext->CmdCopyBuffer(
+          *commandBuffer,
+          *geometryBuffer,
+          0,
+          *staging,
+          0,
+          stagingDesc.size
+        );
 
-      rendererContext->QueueWaitIdle(graphicsQueue);
+        rendererContext->EndCommandBuffer(*commandBuffer);
 
-      rendererContext->DestroyCommandBuffer(commandBuffer);
-      rendererContext->DestroyCommandAllocator(allocator);
-      rendererContext->DestroyBuffer(staging);
+        nri::QueueSubmitDesc queueSubmitDesc = {};
+        queueSubmitDesc.commandBuffers = &commandBuffer;
+        queueSubmitDesc.commandBufferNum = 1;
+        rendererContext->QueueSubmit(*graphicsQueue, queueSubmitDesc);
+
+        rendererContext->QueueWaitIdle(graphicsQueue);
+
+        rendererContext->DestroyCommandBuffer(commandBuffer);
+        rendererContext->DestroyCommandAllocator(allocator);
+        rendererContext->DestroyBuffer(staging);
+      }
     }
   }
 
@@ -232,6 +238,7 @@ namespace Engine::Game {
     }
   }
 
+  // Renders to render target
   void GameViewportManager::render(const SharedPtr<Application::GraphicsWindow> &window) const {
     if (!swapChains.contains(&window))
       return;
@@ -389,7 +396,7 @@ namespace Engine::Game {
     swapChainDesc.flags = nri::SwapChainBits::VSYNC;
     swapChainDesc.window = getNriWindow(window->getNativeWindow().get());
     swapChainDesc.queue = graphicsQueue;
-    swapChainDesc.textureNum = 3;
+    swapChainDesc.textureNum = framesInFlight;
 
     SwapChain &swapChain = swapChains.insert({&window, SwapChain()}).first->second;
     rendererContext->CreateSwapChain(rendererContext->getDevice(), swapChainDesc, swapChain.swapChain);
@@ -400,7 +407,7 @@ namespace Engine::Game {
 
     const nri::Format format = rendererContext->GetTextureDesc(*textures[0]).format;
 
-    // Creating resources
+    // Creating swap chain
     {
       nri::Format depthFormat = nri::GetSupportedDepthFormat(*rendererContext, rendererContext->getDevice(), 24, false);
       for (uint32_t i = 0; i < textureCount; ++i) {

@@ -49,6 +49,8 @@ add_subdirectory(runtime/graphics)
 add_subdirectory(runtime/renderer)
 add_subdirectory(runtime/rhi)
 
+add_subdirectory(runtime/ecs)
+
 add_library(engine INTERFACE)
 add_library(voxel-engine::engine ALIAS engine)
 
@@ -63,6 +65,7 @@ target_link_libraries(
     engine-renderer
     engine-rhi
     engine-world
+    engine-ecs
 )
 
 target_compile_definitions(

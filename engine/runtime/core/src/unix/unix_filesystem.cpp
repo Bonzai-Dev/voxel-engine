@@ -1,9 +1,9 @@
 #include <fstream>
 #include <vector>
-#include <core/filesystem.hpp>
-#include <core/logging.hpp>
-#include <core/assert.hpp>
-#include <core/unix/unix_filesystem.hpp>
+#include <engine/core/filesystem.hpp>
+#include <engine/core/logging.hpp>
+#include <engine/core/assert.hpp>
+#include <engine/core/unix/unix_filesystem.hpp>
 
 namespace Engine::Core::FileSystem {
   std::vector<uint8_t> readBytes(const std::filesystem::path& filepath) {

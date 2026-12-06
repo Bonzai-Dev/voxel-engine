@@ -1,5 +1,5 @@
 #pragma once
-#include <core/logging.hpp>
+#include <engine/core/logging.hpp>
 
 namespace Engine::Application {
   ENGINE_DEFINE_LOG_CATEGORY(applicationLogger, "application");

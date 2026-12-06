@@ -6,15 +6,13 @@
 #include <vector>
 #include <SDL3/SDL.h>
 
-#include <core/filesystem.hpp>
-#include <core/shared_pointer.hpp>
-
-#include <graphics/graphics_window.hpp>
-#include <renderer/renderer_context.hpp>
-#include <game/game_viewport_manager.hpp>
-#include <world/scene.hpp>
-
-#include "renderer/mesh.hpp"
+#include <engine/core/filesystem.hpp>
+#include <engine/core/shared_pointer.hpp>
+#include <engine/graphics/graphics_window.hpp>
+#include <engine/renderer/renderer_context.hpp>
+#include <engine/game/game_viewport_manager.hpp>
+#include <engine/world/scene.hpp>
+#include "engine/renderer/mesh.hpp"
 
 namespace {
   constexpr uint32_t framesInFlight = 3;

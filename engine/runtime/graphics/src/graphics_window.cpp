@@ -1,4 +1,4 @@
-#include <graphics/graphics_window.hpp>
+#include <engine/graphics/graphics_window.hpp>
 
 namespace Engine::Application {
   GraphicsWindow::GraphicsWindow(const WindowOptions &options):

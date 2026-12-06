@@ -1,5 +1,5 @@
-#include <renderer/scene_renderer.hpp>
-#include <renderer/ui_renderer.hpp>
+#include <engine/renderer/scene_renderer.hpp>
+#include <engine/renderer/ui_renderer.hpp>
 
 namespace Engine::Renderer {
   UIRenderer::UIRenderer(const SharedPtr<RendererContext> &rendererContext) {

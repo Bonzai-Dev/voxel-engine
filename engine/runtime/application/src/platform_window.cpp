@@ -1,8 +1,8 @@
 #include <cstdint>
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_mouse.h>
-#include <application/platform_window.hpp>
-#include <core/logging.hpp>
+#include <engine/application/platform_window.hpp>
+#include <engine/core/logging.hpp>
 #include "application.hpp"
 
 namespace Engine::Application {

@@ -4,15 +4,15 @@
 
 #include <SDL3/SDL_video.h>
 
-#include <events/input_events.hpp>
-#include <events/window_events.hpp>
-#include <application/platform_window.hpp>
-#include <renderer/renderer_context.hpp>
-#include <renderer/ui_renderer.hpp>
-#include <renderer/scene_renderer.hpp>
-#include <core/shared_pointer.hpp>
-#include <graphics/graphics_window.hpp>
-#include <graphics/graphics_application.hpp>
+#include <engine/events/input_events.hpp>
+#include <engine/events/window_events.hpp>
+#include <engine/application/platform_window.hpp>
+#include <engine/renderer/renderer_context.hpp>
+#include <engine/renderer/ui_renderer.hpp>
+#include <engine/renderer/scene_renderer.hpp>
+#include <engine/core/shared_pointer.hpp>
+#include <engine/graphics/graphics_window.hpp>
+#include <engine/graphics/graphics_application.hpp>
 
 using namespace Engine::Events;
 

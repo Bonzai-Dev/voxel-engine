@@ -20,4 +20,7 @@ function(add_engine_module name)
     add_library(voxel-engine::${name} ALIAS ${target})
     target_include_directories(${target} PUBLIC "$<BUILD_INTERFACE:${includeRoot}>")
     target_link_libraries(${target} PUBLIC engine-options)
+
+    # Adding tests
+
 endfunction()

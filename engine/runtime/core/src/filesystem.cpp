@@ -1,24 +1,24 @@
 #include <filesystem>
-#include <core/filesystem.hpp>
+#include <engine/core/filesystem.hpp>
 
 namespace Engine::Core::FileSystem {
-  bool createDirectory(const std::filesystem::path &path) {
+  bool createDirectory(const Path &path) {
     return std::filesystem::create_directory(path);
   }
 
-  bool exists(const std::filesystem::path &path) {
+  bool exists(const Path &path) {
     return std::filesystem::exists(path);
   }
 
-  bool remove(const std::filesystem::path &path) {
+  bool remove(const Path &path) {
     return std::filesystem::remove(path);
   }
 
-  bool rename(const std::filesystem::path &oldPath, const std::filesystem::path &newPath) {
+  bool rename(const Path &oldPath, const Path &newPath) {
     return move(oldPath, newPath);
   }
 
-  bool move(const std::filesystem::path &oldPath, const std::filesystem::path &newPath) {
+  bool move(const Path &oldPath, const Path &newPath) {
     if (FileSystem::exists(newPath))
       return false;
 
@@ -26,7 +26,7 @@ namespace Engine::Core::FileSystem {
     return true;
   }
 
-  bool copy(const std::filesystem::path &oldPath, const std::filesystem::path &newPath) {
+  bool copy(const Path &oldPath, const Path &newPath) {
     if (FileSystem::exists(newPath))
       return false;
 

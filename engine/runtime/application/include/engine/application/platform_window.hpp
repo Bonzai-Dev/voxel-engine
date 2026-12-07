@@ -1,6 +1,7 @@
 #pragma once
-#include <string>
-#include <engine/core/shared_pointer.hpp>
+#include <../../../../stl/include/engine/stl/cstdint.hpp>
+#include <../../../../stl/include/engine/stl/string.hpp>
+#include <../../../../stl/include/engine/stl/memory.hpp>
 #include <NRIDescs.h>
 #include <Extensions/NRISwapChain.h>
 
@@ -8,10 +9,10 @@ struct SDL_Window;
 
 namespace Engine::Application {
   struct WindowOptions {
-    std::string title = "Window";
+    stl::string title = "Window";
 
-    uint32_t width = 800;
-    uint32_t height = 600;
+    stl::uint32_t width = 800;
+    stl::uint32_t height = 600;
 
     bool focusWhenFirstShown = false;
     bool fullScreen = false;
@@ -34,11 +35,11 @@ namespace Engine::Application {
 
       ~PlatformWindow() override;
 
-      uint32_t getPixelWidth() const;
-      uint32_t getPixelHeight() const;
+      stl::uint32_t getPixelWidth() const;
+      stl::uint32_t getPixelHeight() const;
 
-      uint32_t getWindowWidth() const;
-      uint32_t getWindowHeight() const;
+      stl::uint32_t getWindowWidth() const;
+      stl::uint32_t getWindowHeight() const;
 
       /* Returns the content scale of the display */
       float getDPIScaleFactor() const;
@@ -49,7 +50,7 @@ namespace Engine::Application {
       void minimize() const;
       void maximize() const;
 
-      void resize(uint32_t width, uint32_t height) const;
+      void resize(stl::uint32_t width, stl::uint32_t height) const;
       void restore() const;
 
       void *getHandle() const { return window; }

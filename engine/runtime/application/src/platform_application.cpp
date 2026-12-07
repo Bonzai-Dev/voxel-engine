@@ -1,6 +1,7 @@
 #include <memory>
 #include <utility>
-#include <vector>
+#include <engine/core/cstddef.hpp>
+#include <../../stl/include/engine/stl/cstdint.hpp>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_video.h>
@@ -35,17 +36,17 @@ namespace Engine::Application {
     const SDL_DisplayID sdlPrimaryDisplay = SDL_GetPrimaryDisplay();
 
     info.monitorInfo.resize(count);
-    for (size_t i = 0; i < count; ++i) {
+    for (stl::size_t i = 0; i < count; ++i) {
       MonitorInfo &monitorInfo = info.monitorInfo[i];
       const SDL_DisplayID display = sdlDisplays[i];
       const SDL_DisplayMode *displayMode = SDL_GetDesktopDisplayMode(display);
       const float scale = SDL_GetDisplayContentScale(display);
 
       monitorInfo.name = SDL_GetDisplayName(display);
-      monitorInfo.monitorId = static_cast<uint32_t>(i);
-      monitorInfo.nativeWidth = static_cast<uint32_t>(displayMode->w);
-      monitorInfo.nativeHeight = static_cast<uint32_t>(displayMode->h);
-      monitorInfo.dpi = static_cast<uint32_t>(scale);
+      monitorInfo.monitorId = static_cast<stl::uint32_t>(i);
+      monitorInfo.nativeWidth = static_cast<stl::uint32_t>(displayMode->w);
+      monitorInfo.nativeHeight = static_cast<stl::uint32_t>(displayMode->h);
+      monitorInfo.dpi = static_cast<stl::uint32_t>(scale);
       // monitorInfo.primaryDisplay = false;
     }
 
@@ -81,8 +82,8 @@ namespace Engine::Application {
 
           if (window && SDL_GetWindowSize(window, &width, &height)) {
             EventDispatcher::queue(WindowResized(
-              static_cast<std::uint32_t>(width),
-              static_cast<std::uint32_t>(height),
+              static_cast<stl::uint32_t>(width),
+              static_cast<stl::uint32_t>(height),
               event.window.windowID
             ));
           }

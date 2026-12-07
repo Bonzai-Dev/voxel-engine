@@ -4,25 +4,25 @@
 
 namespace Packing {
 
-template <uint32_t Rbits, uint32_t Gbits, uint32_t Bbits, uint32_t Abits>
-ML_INLINE uint32_t float4_to_unorm(const float4& v) {
+template <stl::uint32_t Rbits, stl::uint32_t Gbits, stl::uint32_t Bbits, stl::uint32_t Abits>
+ML_INLINE stl::uint32_t float4_to_unorm(const float4& v) {
     ML_StaticAssertMsg(Rbits + Gbits + Bbits + Abits <= 32, "Sum of all bit must be <= 32");
 
-    constexpr uint32_t Rmask = (1 << Rbits) - 1;
-    constexpr uint32_t Gmask = (1 << Gbits) - 1;
-    constexpr uint32_t Bmask = (1 << Bbits) - 1;
-    constexpr uint32_t Amask = (1 << Abits) - 1;
+    constexpr stl::uint32_t Rmask = (1 << Rbits) - 1;
+    constexpr stl::uint32_t Gmask = (1 << Gbits) - 1;
+    constexpr stl::uint32_t Bmask = (1 << Bbits) - 1;
+    constexpr stl::uint32_t Amask = (1 << Abits) - 1;
 
-    constexpr uint32_t Gshift = Rbits & 31;
-    constexpr uint32_t Bshift = (Gshift + Gbits) & 31;
-    constexpr uint32_t Ashift = (Bshift + Bbits) & 31;
+    constexpr stl::uint32_t Gshift = Rbits & 31;
+    constexpr stl::uint32_t Bshift = (Gshift + Gbits) & 31;
+    constexpr stl::uint32_t Ashift = (Bshift + Bbits) & 31;
 
     const v4f scale = v4f_set(float(Rmask), float(Gmask), float(Bmask), float(Amask));
 
     v4f t = _mm_mul_ps(v.xmm, scale);
     v4i i = _mm_cvtps_epi32(t);
 
-    uint32_t p = _mm_cvtsi128_si32(i);
+    stl::uint32_t p = _mm_cvtsi128_si32(i);
     p |= Gbits == 0 ? 0 : (_mm_cvtsi128_si32(_mm_shuffle_epi32(i, _MM_SHUFFLE(1, 1, 1, 1))) << Gshift);
     p |= Bbits == 0 ? 0 : (_mm_cvtsi128_si32(_mm_shuffle_epi32(i, _MM_SHUFFLE(2, 2, 2, 2))) << Bshift);
     p |= Abits == 0 ? 0 : (_mm_cvtsi128_si32(_mm_shuffle_epi32(i, _MM_SHUFFLE(3, 3, 3, 3))) << Ashift);
@@ -31,7 +31,7 @@ ML_INLINE uint32_t float4_to_unorm(const float4& v) {
 }
 
 template <>
-ML_INLINE uint32_t float4_to_unorm<8, 8, 8, 8>(const float4& v) {
+ML_INLINE stl::uint32_t float4_to_unorm<8, 8, 8, 8>(const float4& v) {
     v4f t = _mm_mul_ps(v.xmm, _mm_set1_ps(255.0f));
     v4i i = _mm_cvtps_epi32(t);
     i = _mm_shuffle_epi8(i, _mm_set1_epi32(0x0C080400));
@@ -39,37 +39,37 @@ ML_INLINE uint32_t float4_to_unorm<8, 8, 8, 8>(const float4& v) {
     return _mm_cvtsi128_si32(i);
 }
 
-ML_INLINE uint32_t float2_to_unorm_16_16(const float2& v) {
+ML_INLINE stl::uint32_t float2_to_unorm_16_16(const float2& v) {
     v4f t = v4f_set(v.x, v.y, 0.0f, 0.0f);
     t = _mm_mul_ps(t, _mm_set1_ps(65535.0f));
     v4i i = _mm_cvtps_epi32(t);
 
-    uint32_t p = _mm_cvtsi128_si32(i);
+    stl::uint32_t p = _mm_cvtsi128_si32(i);
     p |= _mm_cvtsi128_si32(_mm_shuffle_epi32(i, _MM_SHUFFLE(1, 1, 1, 1))) << 16;
 
     return p;
 }
 
-ML_INLINE uint32_t float3_to_ufloat_11_11_10(const float3& v) {
-    uint32_t r = ToSmallFloat<fp11u>(v.x);
+ML_INLINE stl::uint32_t float3_to_ufloat_11_11_10(const float3& v) {
+    stl::uint32_t r = ToSmallFloat<fp11u>(v.x);
     r |= ToSmallFloat<fp11u>(v.y) << 11;
     r |= ToSmallFloat<fp10u>(v.z) << 22;
 
     return r;
 }
 
-template <uint32_t Rbits, uint32_t Gbits, uint32_t Bbits, uint32_t Abits>
-ML_INLINE uint32_t float4_to_snorm(const float4& v) {
+template <stl::uint32_t Rbits, stl::uint32_t Gbits, stl::uint32_t Bbits, stl::uint32_t Abits>
+ML_INLINE stl::uint32_t float4_to_snorm(const float4& v) {
     ML_StaticAssertMsg(Rbits + Gbits + Bbits + Abits <= 32, "Sum of all bit must be <= 32");
 
-    constexpr uint32_t Rmask = (1 << Rbits) - 1;
-    constexpr uint32_t Gmask = (1 << Gbits) - 1;
-    constexpr uint32_t Bmask = (1 << Bbits) - 1;
-    constexpr uint32_t Amask = (1 << Abits) - 1;
+    constexpr stl::uint32_t Rmask = (1 << Rbits) - 1;
+    constexpr stl::uint32_t Gmask = (1 << Gbits) - 1;
+    constexpr stl::uint32_t Bmask = (1 << Bbits) - 1;
+    constexpr stl::uint32_t Amask = (1 << Abits) - 1;
 
-    constexpr uint32_t Gshift = Rbits & 31;
-    constexpr uint32_t Bshift = (Gshift + Gbits) & 31;
-    constexpr uint32_t Ashift = (Bshift + Bbits) & 31;
+    constexpr stl::uint32_t Gshift = Rbits & 31;
+    constexpr stl::uint32_t Bshift = (Gshift + Gbits) & 31;
+    constexpr stl::uint32_t Ashift = (Bshift + Bbits) & 31;
 
     constexpr float Rrange = (1 << (Rbits == 0 ? 1 : (Rbits - 1))) - 1;
     constexpr float Grange = (1 << (Gbits == 0 ? 1 : (Gbits - 1))) - 1;
@@ -83,7 +83,7 @@ ML_INLINE uint32_t float4_to_snorm(const float4& v) {
     v4i i = _mm_cvtps_epi32(t);
     i = _mm_and_si128(i, mask);
 
-    uint32_t p = _mm_cvtsi128_si32(i);
+    stl::uint32_t p = _mm_cvtsi128_si32(i);
     p |= Gbits == 0 ? 0 : (_mm_cvtsi128_si32(_mm_shuffle_epi32(i, _MM_SHUFFLE(1, 1, 1, 1))) << Gshift);
     p |= Bbits == 0 ? 0 : (_mm_cvtsi128_si32(_mm_shuffle_epi32(i, _MM_SHUFFLE(2, 2, 2, 2))) << Bshift);
     p |= Abits == 0 ? 0 : (_mm_cvtsi128_si32(_mm_shuffle_epi32(i, _MM_SHUFFLE(3, 3, 3, 3))) << Ashift);
@@ -92,7 +92,7 @@ ML_INLINE uint32_t float4_to_snorm(const float4& v) {
 }
 
 template <>
-ML_INLINE uint32_t float4_to_snorm<8, 8, 8, 8>(const float4& v) {
+ML_INLINE stl::uint32_t float4_to_snorm<8, 8, 8, 8>(const float4& v) {
     v4f t = _mm_mul_ps(v.xmm, _mm_set1_ps(127.0f));
     v4i i = _mm_cvtps_epi32(t);
     i = _mm_shuffle_epi8(i, _mm_set1_epi32(0x0C080400));
@@ -100,30 +100,30 @@ ML_INLINE uint32_t float4_to_snorm<8, 8, 8, 8>(const float4& v) {
     return _mm_cvtsi128_si32(i);
 }
 
-ML_INLINE uint32_t float2_to_snorm_16_16(const float2& v) {
+ML_INLINE stl::uint32_t float2_to_snorm_16_16(const float2& v) {
     v4f t = v4f_set(v.x, v.y, 0.0f, 0.0f);
     t = _mm_mul_ps(t, _mm_set1_ps(32767.0f));
     v4i i = _mm_cvtps_epi32(t);
     i = _mm_and_si128(i, _mm_setr_epi32(65535, 65535, 0, 0));
 
-    uint32_t p = _mm_cvtsi128_si32(i);
+    stl::uint32_t p = _mm_cvtsi128_si32(i);
     p |= _mm_cvtsi128_si32(_mm_shuffle_epi32(i, _MM_SHUFFLE(1, 1, 1, 1))) << 16;
 
     return p;
 }
 
-template <uint32_t Rbits, uint32_t Gbits, uint32_t Bbits, uint32_t Abits>
-ML_INLINE float4 unorm_to_float4(uint32_t p) {
+template <stl::uint32_t Rbits, stl::uint32_t Gbits, stl::uint32_t Bbits, stl::uint32_t Abits>
+ML_INLINE float4 unorm_to_float4(stl::uint32_t p) {
     ML_StaticAssertMsg(Rbits + Gbits + Bbits + Abits <= 32, "Sum of all bit must be <= 32");
 
-    constexpr uint32_t Rmask = (1 << Rbits) - 1;
-    constexpr uint32_t Gmask = (1 << Gbits) - 1;
-    constexpr uint32_t Bmask = (1 << Bbits) - 1;
-    constexpr uint32_t Amask = (1 << Abits) - 1;
+    constexpr stl::uint32_t Rmask = (1 << Rbits) - 1;
+    constexpr stl::uint32_t Gmask = (1 << Gbits) - 1;
+    constexpr stl::uint32_t Bmask = (1 << Bbits) - 1;
+    constexpr stl::uint32_t Amask = (1 << Abits) - 1;
 
-    constexpr uint32_t Gshift = Rbits & 31;
-    constexpr uint32_t Bshift = (Gshift + Gbits) & 31;
-    constexpr uint32_t Ashift = (Bshift + Bbits) & 31;
+    constexpr stl::uint32_t Gshift = Rbits & 31;
+    constexpr stl::uint32_t Bshift = (Gshift + Gbits) & 31;
+    constexpr stl::uint32_t Ashift = (Bshift + Bbits) & 31;
 
     constexpr float invRmask = Rmask == 0 ? 1.0f : 1.0f / Rmask;
     constexpr float invGmask = Gmask == 0 ? 1.0f : 1.0f / Gmask;
@@ -140,7 +140,7 @@ ML_INLINE float4 unorm_to_float4(uint32_t p) {
 }
 
 template <>
-ML_INLINE float4 unorm_to_float4<8, 8, 8, 8>(uint32_t p) {
+ML_INLINE float4 unorm_to_float4<8, 8, 8, 8>(stl::uint32_t p) {
 #if (ML_INTRINSIC_LEVEL >= ML_INTRINSIC_SSE4)
     v4i i = _mm_cvtepu8_epi32(_mm_cvtsi32_si128(p));
 #else
@@ -153,7 +153,7 @@ ML_INLINE float4 unorm_to_float4<8, 8, 8, 8>(uint32_t p) {
     return t;
 }
 
-ML_INLINE float3 ufloat_11_11_10_to_float3(uint32_t p) {
+ML_INLINE float3 ufloat_11_11_10_to_float3(stl::uint32_t p) {
     float3 v;
     v.x = FromSmallFloat<fp11u>(p & ((1 << 11) - 1));
     v.y = FromSmallFloat<fp11u>((p >> 11) & ((1 << 11) - 1));
@@ -162,23 +162,23 @@ ML_INLINE float3 ufloat_11_11_10_to_float3(uint32_t p) {
     return v;
 }
 
-template <uint32_t Rbits, uint32_t Gbits, uint32_t Bbits, uint32_t Abits>
-ML_INLINE float4 snorm_to_float4(uint32_t p) {
+template <stl::uint32_t Rbits, stl::uint32_t Gbits, stl::uint32_t Bbits, stl::uint32_t Abits>
+ML_INLINE float4 snorm_to_float4(stl::uint32_t p) {
     ML_StaticAssertMsg(Rbits + Gbits + Bbits + Abits <= 32, "Sum of all bit must be <= 32");
 
-    constexpr uint32_t Rmask = (1 << Rbits) - 1;
-    constexpr uint32_t Gmask = (1 << Gbits) - 1;
-    constexpr uint32_t Bmask = (1 << Bbits) - 1;
-    constexpr uint32_t Amask = (1 << Abits) - 1;
+    constexpr stl::uint32_t Rmask = (1 << Rbits) - 1;
+    constexpr stl::uint32_t Gmask = (1 << Gbits) - 1;
+    constexpr stl::uint32_t Bmask = (1 << Bbits) - 1;
+    constexpr stl::uint32_t Amask = (1 << Abits) - 1;
 
-    constexpr uint32_t Gshift = Rbits & 31;
-    constexpr uint32_t Bshift = (Gshift + Gbits) & 31;
-    constexpr uint32_t Ashift = (Bshift + Bbits) & 31;
+    constexpr stl::uint32_t Gshift = Rbits & 31;
+    constexpr stl::uint32_t Bshift = (Gshift + Gbits) & 31;
+    constexpr stl::uint32_t Ashift = (Bshift + Bbits) & 31;
 
-    constexpr uint32_t Rsign = 1 << (Rbits == 0 ? 0 : (Rbits - 1));
-    constexpr uint32_t Gsign = 1 << (Gbits == 0 ? 0 : (Gbits - 1));
-    constexpr uint32_t Bsign = 1 << (Bbits == 0 ? 0 : (Bbits - 1));
-    constexpr uint32_t Asign = 1 << (Abits == 0 ? 0 : (Abits - 1));
+    constexpr stl::uint32_t Rsign = 1 << (Rbits == 0 ? 0 : (Rbits - 1));
+    constexpr stl::uint32_t Gsign = 1 << (Gbits == 0 ? 0 : (Gbits - 1));
+    constexpr stl::uint32_t Bsign = 1 << (Bbits == 0 ? 0 : (Bbits - 1));
+    constexpr stl::uint32_t Asign = 1 << (Abits == 0 ? 0 : (Abits - 1));
 
     constexpr float invRsignMinus1 = Rbits == 0 ? 1.0f : 1.0f / (Rsign - 1);
     constexpr float invGsignMinus1 = Gbits == 0 ? 1.0f : 1.0f / (Gsign - 1);
@@ -203,11 +203,11 @@ ML_INLINE float4 snorm_to_float4(uint32_t p) {
 }
 
 template <>
-ML_INLINE float4 snorm_to_float4<8, 8, 8, 8>(uint32_t p) {
+ML_INLINE float4 snorm_to_float4<8, 8, 8, 8>(stl::uint32_t p) {
 #if (ML_INTRINSIC_LEVEL >= ML_INTRINSIC_SSE4)
     v4i i = _mm_cvtepi8_epi32(_mm_cvtsi32_si128(p));
 #else
-    v4i i = _mm_set_epi32(int8_t(p >> 24), int8_t((p >> 16) & 0xFF), int8_t((p >> 8) & 0xFF), int8_t(p & 0xFF));
+    v4i i = _mm_set_epi32(stl::int8_t(p >> 24), stl::int8_t((p >> 16) & 0xFF), stl::int8_t((p >> 8) & 0xFF), stl::int8_t(p & 0xFF));
 #endif
 
     v4f t = _mm_cvtepi32_ps(i);

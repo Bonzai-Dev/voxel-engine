@@ -1,23 +1,23 @@
 #pragma once
-#include <cstdint>
 #include <memory>
-#include <string>
-#include <vector>
-#include <engine/core/shared_pointer.hpp>
+#include <../../../../stl/include/engine/stl/cstdint.hpp>
+#include <engine/core/string.hpp>
+#include <../../../../stl/include/engine/stl/memory.hpp>
+#include <../../../../stl/include/engine/stl/vector.hpp>
 
 namespace Engine::Application {
   struct MonitorInfo {
-    std::string name;
+    stl::string name;
 
-    uint32_t monitorId = 0;
-    uint32_t nativeWidth = 0;
-    uint32_t nativeHeight = 0;
-    uint32_t dpi = 0;
+    stl::uint32_t monitorId = 0;
+    stl::uint32_t nativeWidth = 0;
+    stl::uint32_t nativeHeight = 0;
+    stl::uint32_t dpi = 0;
   };
 
   struct DisplayInfo {
     MonitorInfo *primaryDisplay;
-    std::vector<MonitorInfo> monitorInfo;
+    stl::vector<MonitorInfo> monitorInfo;
   };
 
   class PlatformApplication: public RefCounted {

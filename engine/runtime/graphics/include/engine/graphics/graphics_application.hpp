@@ -1,7 +1,7 @@
 #pragma once
 #include <memory>
 #include <utility>
-#include <vector>
+#include <../../../../stl/include/engine/stl/vector.hpp>
 #include <engine/events/event.hpp>
 #include <engine/application/platform_application.hpp>
 
@@ -68,7 +68,7 @@ namespace Engine::Application {
     private:
       mutable Events::EventDispatcher eventDispatcher;
 
-      mutable std::vector<SharedPtr<GraphicsWindow>> windows;
+      mutable stl::vector<SharedPtr<GraphicsWindow>> windows;
 
       SharedPtr<Renderer::RendererContext> rendererContext;
 

@@ -2,7 +2,7 @@
 
 #include <vector>
 
-namespace Engine {
+namespace Engine::stl {
   template<typename T>
-  using Vector = std::vector<T>;
+  using vector = std::vector<T>;
 }

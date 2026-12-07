@@ -8,24 +8,24 @@
 
 union uint2 {
     v2i mm;
-    uint32_t a[COORD_2D];
+    stl::uint32_t a[COORD_2D];
 
     struct {
-        uint32_t x, y;
+        stl::uint32_t x, y;
     };
 
-    ML_SWIZZLE_2(uint2, uint32_t);
+    ML_SWIZZLE_2(uint2, stl::uint32_t);
 
 public:
     ML_INLINE uint2()
         : mm(0) {
     }
 
-    ML_INLINE uint2(uint32_t c)
+    ML_INLINE uint2(stl::uint32_t c)
         : x(c), y(c) {
     }
 
-    ML_INLINE uint2(uint32_t _x, uint32_t _y)
+    ML_INLINE uint2(stl::uint32_t _x, stl::uint32_t _y)
         : x(_x), y(_y) {
     }
 
@@ -54,16 +54,16 @@ public:
 
     // Ops
 
-    ML_OP_UNOPT(uint2, uint32_t, -, -=)
-    ML_OP_UNOPT(uint2, uint32_t, +, +=)
-    ML_OP_UNOPT(uint2, uint32_t, *, *=)
-    ML_OP_UNOPT(uint2, uint32_t, /, /=)
-    ML_OP_UNOPT(uint2, uint32_t, %, %=)
-    ML_OP_UNOPT(uint2, uint32_t, <<, <<=)
-    ML_OP_UNOPT(uint2, uint32_t, >>, >>=)
-    ML_OP_UNOPT(uint2, uint32_t, &, &=)
-    ML_OP_UNOPT(uint2, uint32_t, |, |=)
-    ML_OP_UNOPT(uint2, uint32_t, ^, ^=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, -, -=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, +, +=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, *, *=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, /, /=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, %, %=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, <<, <<=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, >>, >>=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, &, &=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, |, |=)
+    ML_OP_UNOPT(uint2, stl::uint32_t, ^, ^=)
 };
 
 ML_INLINE uint2 min(const uint2& x, const uint2& y) {
@@ -80,10 +80,10 @@ ML_INLINE uint2 max(const uint2& x, const uint2& y) {
 
 union uint3 {
     v4i xmm;
-    uint32_t a[COORD_3D];
+    stl::uint32_t a[COORD_3D];
 
     struct {
-        uint32_t x, y, z;
+        stl::uint32_t x, y, z;
     };
 
     ML_SWIZZLE_3(v4u_swizzle2, uint2, v4u_swizzle3, uint3);
@@ -93,19 +93,19 @@ public:
         : xmm(_mm_setzero_si128()) {
     }
 
-    ML_INLINE uint3(uint32_t c)
+    ML_INLINE uint3(stl::uint32_t c)
         : xmm(_mm_set1_epi32(c)) {
     }
 
-    ML_INLINE uint3(uint32_t _x, uint32_t _y, uint32_t _z)
+    ML_INLINE uint3(stl::uint32_t _x, stl::uint32_t _y, stl::uint32_t _z)
         : xmm(v4i_set(_x, _y, _z, 1)) {
     }
 
-    ML_INLINE uint3(const uint2& v, uint32_t _z)
+    ML_INLINE uint3(const uint2& v, stl::uint32_t _z)
         : xmm(v4i_set(v.x, v.y, _z, 1)) {
     }
 
-    ML_INLINE uint3(uint32_t _x, const uint2& v)
+    ML_INLINE uint3(stl::uint32_t _x, const uint2& v)
         : xmm(v4i_set(_x, v.x, v.y, 1)) {
     }
 
@@ -113,7 +113,7 @@ public:
         : xmm(v) {
     }
 
-    ML_INLINE uint3(const uint32_t* v3)
+    ML_INLINE uint3(const stl::uint32_t* v3)
         : xmm(v4i_set(v3[0], v3[1], v3[2], 1)) {
     }
 
@@ -142,16 +142,16 @@ public:
 
     // Ops
 
-    ML_OP(uint3, uint32_t, -, -=, _mm_sub_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, +, +=, _mm_add_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, *, *=, _mm_mullo_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, /, /=, _mm_div_epu32, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, %, %=, v4u_mod, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, <<, <<=, _mm_sllv_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, >>, >>=, _mm_srlv_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, &, &=, _mm_and_si128, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, |, |=, _mm_or_si128, _mm_set1_epi32, xmm)
-    ML_OP(uint3, uint32_t, ^, ^=, _mm_xor_si128, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, -, -=, _mm_sub_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, +, +=, _mm_add_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, *, *=, _mm_mullo_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, /, /=, _mm_div_epu32, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, %, %=, v4u_mod, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, <<, <<=, _mm_sllv_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, >>, >>=, _mm_srlv_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, &, &=, _mm_and_si128, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, |, |=, _mm_or_si128, _mm_set1_epi32, xmm)
+    ML_OP(uint3, stl::uint32_t, ^, ^=, _mm_xor_si128, _mm_set1_epi32, xmm)
 
     // Misc
 
@@ -178,10 +178,10 @@ ML_INLINE uint3 max(const uint3& x, const uint3& y) {
 
 union uint4 {
     v4i xmm;
-    uint32_t a[COORD_4D];
+    stl::uint32_t a[COORD_4D];
 
     struct {
-        uint32_t x, y, z, w;
+        stl::uint32_t x, y, z, w;
     };
 
     ML_SWIZZLE_4(v4u_swizzle2, uint2, v4u_swizzle3, uint3, v4u_swizzle4, uint4);
@@ -191,15 +191,15 @@ public:
         : xmm(_mm_setzero_si128()) {
     }
 
-    ML_INLINE uint4(uint32_t c)
+    ML_INLINE uint4(stl::uint32_t c)
         : xmm(_mm_set1_epi32(c)) {
     }
 
-    ML_INLINE uint4(uint32_t _x, uint32_t _y, uint32_t _z, uint32_t _w)
+    ML_INLINE uint4(stl::uint32_t _x, stl::uint32_t _y, stl::uint32_t _z, stl::uint32_t _w)
         : xmm(v4i_set(_x, _y, _z, _w)) {
     }
 
-    ML_INLINE uint4(const uint3& v, uint32_t _w)
+    ML_INLINE uint4(const uint3& v, stl::uint32_t _w)
         : xmm(v4i_set(v.x, v.y, v.z, _w)) {
     }
 
@@ -207,7 +207,7 @@ public:
         : xmm(v4i_set(a.x, a.y, b.x, b.y)) {
     }
 
-    ML_INLINE uint4(uint32_t _x, const uint3& v)
+    ML_INLINE uint4(stl::uint32_t _x, const uint3& v)
         : xmm(v4i_set(_x, v.x, v.y, v.z)) {
     }
 
@@ -240,16 +240,16 @@ public:
 
     // Ops
 
-    ML_OP(uint4, uint32_t, -, -=, _mm_sub_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, +, +=, _mm_add_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, *, *=, _mm_mullo_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, /, /=, _mm_div_epu32, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, %, %=, v4u_mod, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, <<, <<=, _mm_sllv_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, >>, >>=, _mm_srlv_epi32, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, &, &=, _mm_and_si128, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, |, |=, _mm_or_si128, _mm_set1_epi32, xmm)
-    ML_OP(uint4, uint32_t, ^, ^=, _mm_xor_si128, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, -, -=, _mm_sub_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, +, +=, _mm_add_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, *, *=, _mm_mullo_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, /, /=, _mm_div_epu32, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, %, %=, v4u_mod, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, <<, <<=, _mm_sllv_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, >>, >>=, _mm_srlv_epi32, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, &, &=, _mm_and_si128, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, |, |=, _mm_or_si128, _mm_set1_epi32, xmm)
+    ML_OP(uint4, stl::uint32_t, ^, ^=, _mm_xor_si128, _mm_set1_epi32, xmm)
 
     // Misc
 

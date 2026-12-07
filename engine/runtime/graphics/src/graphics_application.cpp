@@ -1,7 +1,5 @@
 #include <memory>
 #include <utility>
-#include <vector>
-
 #include <SDL3/SDL_video.h>
 
 #include <engine/events/input_events.hpp>
@@ -10,7 +8,7 @@
 #include <engine/renderer/renderer_context.hpp>
 #include <engine/renderer/ui_renderer.hpp>
 #include <engine/renderer/scene_renderer.hpp>
-#include <engine/core/shared_pointer.hpp>
+#include <../../stl/include/engine/stl/memory.hpp>
 #include <engine/graphics/graphics_window.hpp>
 #include <engine/graphics/graphics_application.hpp>
 
@@ -87,13 +85,13 @@ namespace Engine::Application {
   //   int width = 0;
   //   int height = 0;
   //   if (!SDL_GetWindowSizeInPixels(window, &width, &height)) {
-  //     throw std::runtime_error(std::string("Unable to query drawable size: ") + SDL_GetError());
+  //     throw std::runtime_error(stl::string("Unable to query drawable size: ") + SDL_GetError());
   //   }
   //
   //   sceneRenderer->render(
   //     graphicsWindow,
-  //     width > 0 ? static_cast<std::uint32_t>(width) : 0,
-  //     height > 0 ? static_cast<std::uint32_t>(height) : 0
+  //     width > 0 ? static_cast<stl::uint32_t>(width) : 0,
+  //     height > 0 ? static_cast<stl::uint32_t>(height) : 0
   //   );
   // }
   // }

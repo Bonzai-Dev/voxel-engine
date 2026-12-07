@@ -1,9 +1,9 @@
 #pragma once
-#include <cstdint>
-#include <unordered_map>
-#include <vector>
+#include <../../../../stl/include/engine/stl/cstdint.hpp>
+#include <../../../../stl/include/engine/stl/unordered_map.hpp>
+#include <engine/core/vector.hpp>
 #include <NRI.h>
-#include <engine/core/shared_pointer.hpp>
+#include <../../../../stl/include/engine/stl/memory.hpp>
 #include <engine/graphics/viewport_manager.hpp>
 
 namespace Engine::Application {
@@ -33,16 +33,16 @@ namespace Engine::Game {
     private:
       struct SwapChain;
 
-      mutable std::unordered_map<const SharedPtr<Application::GraphicsWindow>*, SwapChain> swapChains;
+      mutable stl::unordered_map<const SharedPtr<Application::GraphicsWindow>*, SwapChain> swapChains;
       nri::Queue *graphicsQueue;
       nri::Fence *frameFence;
       nri::Buffer *geometryBuffer = nullptr;
 
       nri::Buffer *sceneBuffer = nullptr;
 
-      mutable uint64_t frameCount = 0;
+      mutable stl::uint64_t frameCount = 0;
 
-      std::vector<nri::Memory*> memoryAllocations;
+      stl::vector<nri::Memory*> memoryAllocations;
 
       SharedPtr<Renderer::RendererContext> rendererContext;
   };

@@ -3,24 +3,27 @@
 #include <engine/graphics/graphics_application.hpp>
 #include <engine/graphics/graphics_window.hpp>
 #include <engine/game/game_viewport_manager.hpp>
-#include <engine/core/shared_pointer.hpp>
+#include <../../engine/runtime/stl/include/engine/stl/memory.hpp>
 #include <engine/renderer/scene_renderer.hpp>
 #include <engine/renderer/ui_renderer.hpp>
 #include <engine/ecs/component_manager.hpp>
 #include <engine/ecs/entity_manager.hpp>
+#include <../../engine/runtime/stl/include/engine/stl/cstdint.hpp>
 
 struct Velocity {
   int x, y;
 };
 
+using namespace Engine;
+
 int main() {
-  Engine::ECS::ComponentManager componentManager;
+  ECS::ComponentManager componentManager;
 
-  uint32_t velocityComponent = componentManager.registerType<Velocity>();
+  stl::uint32_t velocityComponent = componentManager.registerType<Velocity>();
 
-  Engine::ECS::EntityManager entityManager;
+  ECS::EntityManager entityManager;
 
-  Engine::ECS::Entity object = entityManager.create<Velocity>();
+  ECS::Entity object = entityManager.create<Velocity>();
 
   // entityManager.get<Velocity>(object);
 

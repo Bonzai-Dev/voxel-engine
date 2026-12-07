@@ -4,7 +4,7 @@
 
 // NOTE: returns p1 < p2 ? -1 : (p1 > p2 ? 1 : 0)
 
-typedef int32_t (*pfn_cmp_qsort)(const void* p1, const void* p2);
+typedef stl::int32_t (*pfn_cmp_qsort)(const void* p1, const void* p2);
 
 // NOTE: true - swap, false - keep; a - left, b - right
 
@@ -44,11 +44,11 @@ bool Sort_multikey(const T& a, const T& b)
 // reversed:    -30% vs qsort
 
 template <class T, bool (*cmp)(const T& a, const T& b)>
-void Sort_heap(T* a, uint32_t n) {
+void Sort_heap(T* a, stl::uint32_t n) {
     if (n < 2)
         return;
 
-    uint32_t i = n >> 1;
+    stl::uint32_t i = n >> 1;
 
     for (;;) {
         T t;
@@ -63,8 +63,8 @@ void Sort_heap(T* a, uint32_t n) {
             a[n] = a[0];
         }
 
-        uint32_t parent = i;
-        uint32_t child = (i << 1) + 1;
+        stl::uint32_t parent = i;
+        stl::uint32_t child = (i << 1) + 1;
 
         while (child < n) {
             if (child + 1 < n && cmp(a[child], a[child + 1]))
@@ -90,24 +90,24 @@ void Sort_heap(T* a, uint32_t n) {
 // reversed:    +40% vs qsort
 
 template <class T, bool (*cmp)(const T& a, const T& b)>
-T* Sort_merge(T* t, T* a, uint32_t n) {
+T* Sort_merge(T* t, T* a, stl::uint32_t n) {
     if (n < 2)
         return a;
 
-    uint32_t n2 = n << 1;
+    stl::uint32_t n2 = n << 1;
 
-    for (uint32_t size = 2; size < n2; size <<= 1) {
+    for (stl::uint32_t size = 2; size < n2; size <<= 1) {
         T* tmp = t;
 
-        for (uint32_t i = 0; i < n; i += size) {
-            uint32_t j = i;
-            uint32_t nj = i + (size >> 1);
+        for (stl::uint32_t i = 0; i < n; i += size) {
+            stl::uint32_t j = i;
+            stl::uint32_t nj = i + (size >> 1);
 
             if (nj > n)
                 nj = n;
 
-            uint32_t k = nj;
-            uint32_t nk = i + size;
+            stl::uint32_t k = nj;
+            stl::uint32_t nk = i + size;
 
             if (nk > n)
                 nk = n;

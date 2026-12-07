@@ -4,7 +4,7 @@
 IMPORTANT:
 - intrinsic related headers must not be included *AFTER* ML inclusion
 - "ML_NAMESPACE" macro can be defined to wrap the entire ML into "ml" namespace
-- sizeof(3-component vector) == sizeof(4-component vector) because of SSE
+- sizeof(3-component stl::vector) == sizeof(4-component stl::vector) because of SSE
 */
 
 #pragma once
@@ -237,7 +237,7 @@ ML_INLINE T ML_ModifyProjZ(bool isReversed, T c2, T c3) {
 
 /*
 - add some missing HLSL-compatible math functionality
-- find a way to improve emulation of intrinsics currently using "for (size_t i = 0;"
+- find a way to improve emulation of intrinsics currently using "for (stl::size_t i = 0;"
 - minimize "#ifndef __cplusplus" usage in "ml.hlsli"
 - GCC doesn't support "members with constructors in anonymous aggregates"
 - search for TODO
@@ -263,7 +263,7 @@ namespace Engine::Math {
   union int3;
   union int4;
 
-  typedef uint32_t uint;
+  typedef stl::uint32_t uint;
   union uint2;
   union uint3;
   union uint4;
@@ -284,18 +284,18 @@ namespace Engine::Math {
   // Enums
   //======================================================================================================================
 
-  enum eStyle : uint8_t {
+  enum eStyle : stl::uint8_t {
     STYLE_D3D,
     STYLE_OGL,
   };
 
-  enum eClip : uint8_t {
+  enum eClip : stl::uint8_t {
     CLIP_OUT,
     CLIP_IN,
     CLIP_PARTIAL,
   };
 
-  enum eCoordinate : uint32_t {
+  enum eCoordinate : stl::uint32_t {
     COORD_X = 0,
     COORD_Y,
     COORD_Z,
@@ -306,7 +306,7 @@ namespace Engine::Math {
     COORD_4D,
   };
 
-  enum ePlaneType : uint32_t {
+  enum ePlaneType : stl::uint32_t {
     PLANE_LEFT,
     PLANE_RIGHT,
     PLANE_BOTTOM,
@@ -382,7 +382,7 @@ namespace Engine::Math {
 
   union uFloat {
     float f;
-    uint32_t i;
+    stl::uint32_t i;
 
     ML_INLINE uFloat()
       : i(0) {
@@ -392,7 +392,7 @@ namespace Engine::Math {
       : f(x) {
     }
 
-    ML_INLINE uFloat(uint32_t x)
+    ML_INLINE uFloat(stl::uint32_t x)
       : i(x) {
     }
 
@@ -404,11 +404,11 @@ namespace Engine::Math {
       return (i >> 31) != 0;
     }
 
-    ML_INLINE uint32_t Mantissa() const {
+    ML_INLINE stl::uint32_t Mantissa() const {
       return i & ((1 << 23) - 1);
     }
 
-    ML_INLINE uint32_t Exponent() const {
+    ML_INLINE stl::uint32_t Exponent() const {
       return (i >> 23) & 255;
     }
 
@@ -437,7 +437,7 @@ namespace Engine::Math {
 
   union uDouble {
     double f;
-    uint64_t i;
+    stl::uint64_t i;
 
     ML_INLINE uDouble()
       : i(0) {
@@ -447,7 +447,7 @@ namespace Engine::Math {
       : f(x) {
     }
 
-    ML_INLINE uDouble(uint64_t x)
+    ML_INLINE uDouble(stl::uint64_t x)
       : i(x) {
     }
 
@@ -459,11 +459,11 @@ namespace Engine::Math {
       i &= ~(1ULL << 63);
     }
 
-    ML_INLINE uint64_t Mantissa() const {
+    ML_INLINE stl::uint64_t Mantissa() const {
       return i & ((1ULL << 52) - 1);
     }
 
-    ML_INLINE uint64_t Exponent() const {
+    ML_INLINE stl::uint64_t Exponent() const {
       return (i >> 52) & 2047;
     }
 
@@ -496,7 +496,7 @@ namespace Engine::Math {
 
 #define ML_COMPARE_UNOPT(B, C, op) \
     ML_INLINE B operator op(const C& v) const { \
-        int32_t mask = x op v.x ? 0x1 : 0; \
+        stl::int32_t mask = x op v.x ? 0x1 : 0; \
         mask |= y op v.y ? 0x2 : 0; \
         return B(mask); \
     }
@@ -757,20 +757,20 @@ namespace Engine::Math {
         m_mPlanesT[3] = m_vPlane[PLANE_TOP];
         m_mPlanesT.Transpose();
 
-        for (uint32_t i = 0; i < PLANES_NUM; i++)
+        for (stl::uint32_t i = 0; i < PLANES_NUM; i++)
           m_vMask[i] = _mm_cmpgt_ps(m_vPlane[i].xmm, _mm_setzero_ps());
       }
 
       ML_INLINE void Translate(const float3 &vPos) {
         // Update of m_vMask is not required, because only m_vMask.w can be changed, but this component doesn't affect results
-        for (uint32_t i = 0; i < PLANES_NUM; i++)
+        for (stl::uint32_t i = 0; i < PLANES_NUM; i++)
           m_vPlane[i].w = Dot43(m_vPlane[i], vPos);
       }
 
-      ML_INLINE bool CheckSphere(const float3 &center, float fRadius, uint32_t planes = PLANES_NUM) const {
+      ML_INLINE bool CheckSphere(const float3 &center, float fRadius, stl::uint32_t planes = PLANES_NUM) const {
         v4f p1 = v4f_setw1(center.xmm);
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           float d = dot(m_vPlane[i], p1);
 
           if (d < -fRadius)
@@ -780,11 +780,11 @@ namespace Engine::Math {
         return true;
       }
 
-      ML_INLINE bool CheckAabb(const float3 &minv, const float3 &maxv, uint32_t planes) const {
+      ML_INLINE bool CheckAabb(const float3 &minv, const float3 &maxv, stl::uint32_t planes) const {
         v4f min1 = v4f_setw1(minv.xmm);
         v4f max1 = v4f_setw1(maxv.xmm);
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
           v = v4f_dot44(m_vPlane[i].xmm, v);
 
@@ -796,13 +796,13 @@ namespace Engine::Math {
       }
 
       ML_INLINE bool CheckCapsule(const float3 &capsule_start, const float3 &capsule_axis, float capsule_radius,
-                                  uint32_t planes) const {
+                                  stl::uint32_t planes) const {
         // https://github.com/toxygen/STA/blob/master/celestia-src/celmath/frustum.cpp
 
         float r2 = capsule_radius * capsule_radius;
         float3 capsule_end = capsule_start + capsule_axis;
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           float signedDist0 = Dot43(m_vPlane[i], capsule_start);
           float signedDist1 = Dot43(m_vPlane[i], capsule_end);
 
@@ -821,10 +821,10 @@ namespace Engine::Math {
         return true;
       }
 
-      ML_INLINE bool CheckSphere_mask(const float3 &center, float fRadius, uint32_t mask, uint32_t planes) const {
+      ML_INLINE bool CheckSphere_mask(const float3 &center, float fRadius, stl::uint32_t mask, stl::uint32_t planes) const {
         v4f p1 = v4f_setw1(center.xmm);
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           if (!(mask & (1 << i))) {
             float d = dot(m_vPlane[i], p1);
 
@@ -836,11 +836,11 @@ namespace Engine::Math {
         return true;
       }
 
-      ML_INLINE bool CheckAabb_mask(const float3 &minv, const float3 &maxv, uint32_t mask, uint32_t planes) const {
+      ML_INLINE bool CheckAabb_mask(const float3 &minv, const float3 &maxv, stl::uint32_t mask, stl::uint32_t planes) const {
         v4f min1 = v4f_setw1(minv.xmm);
         v4f max1 = v4f_setw1(maxv.xmm);
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           if (!(mask & (1 << i))) {
             v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
             v = v4f_dot44(m_vPlane[i].xmm, v);
@@ -853,12 +853,12 @@ namespace Engine::Math {
         return true;
       }
 
-      ML_INLINE eClip CheckSphere_state(const float3 &center, float fRadius, uint32_t planes) const {
+      ML_INLINE eClip CheckSphere_state(const float3 &center, float fRadius, stl::uint32_t planes) const {
         v4f p1 = v4f_setw1(center.xmm);
 
         eClip clip = CLIP_IN;
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           float d = dot(m_vPlane[i], p1);
 
           if (d < -fRadius)
@@ -871,13 +871,13 @@ namespace Engine::Math {
         return clip;
       }
 
-      ML_INLINE eClip CheckAabb_state(const float3 &minv, const float3 &maxv, uint32_t planes) const {
+      ML_INLINE eClip CheckAabb_state(const float3 &minv, const float3 &maxv, stl::uint32_t planes) const {
         v4f min1 = v4f_setw1(minv.xmm);
         v4f max1 = v4f_setw1(maxv.xmm);
 
         eClip clip = CLIP_IN;
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
           v = v4f_dot44(m_vPlane[i].xmm, v);
 
@@ -895,13 +895,13 @@ namespace Engine::Math {
       }
 
       ML_INLINE eClip CheckCapsule_state(const float3 &capsule_start, const float3 &capsule_axis, float capsule_radius,
-                                         uint32_t planes) const {
+                                         stl::uint32_t planes) const {
         float r2 = capsule_radius * capsule_radius;
         float3 capsule_end = capsule_start + capsule_axis;
 
-        uint32_t intersections = 0;
+        stl::uint32_t intersections = 0;
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           float signedDist0 = Dot43(m_vPlane[i], capsule_start);
           float signedDist1 = Dot43(m_vPlane[i], capsule_end);
 
@@ -929,13 +929,13 @@ namespace Engine::Math {
         return !intersections ? CLIP_IN : CLIP_PARTIAL;
       }
 
-      ML_INLINE eClip CheckSphere_mask_state(const float3 &center, float fRadius, uint32_t &mask,
-                                             uint32_t planes) const {
+      ML_INLINE eClip CheckSphere_mask_state(const float3 &center, float fRadius, stl::uint32_t &mask,
+                                             stl::uint32_t planes) const {
         v4f p1 = v4f_setw1(center.xmm);
 
         eClip clip = CLIP_IN;
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           if (!(mask & (1 << i))) {
             float d = dot(m_vPlane[i], p1);
 
@@ -952,14 +952,14 @@ namespace Engine::Math {
         return clip;
       }
 
-      ML_INLINE eClip CheckAabb_mask_state(const float3 &minv, const float3 &maxv, uint32_t &mask,
-                                           uint32_t planes) const {
+      ML_INLINE eClip CheckAabb_mask_state(const float3 &minv, const float3 &maxv, stl::uint32_t &mask,
+                                           stl::uint32_t planes) const {
         v4f min1 = v4f_setw1(minv.xmm);
         v4f max1 = v4f_setw1(maxv.xmm);
 
         eClip result = CLIP_IN;
 
-        for (uint32_t i = 0; i < planes; i++) {
+        for (stl::uint32_t i = 0; i < planes; i++) {
           if (!(mask & (1 << i))) {
             v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
             v = v4f_dot44(m_vPlane[i].xmm, v);
@@ -989,14 +989,14 @@ namespace Engine::Math {
         m_vPlane[PLANE_FAR].w = -zFarNeg;
       }
 
-      ML_INLINE const float4 &GetPlane(uint32_t plane) {
+      ML_INLINE const float4 &GetPlane(stl::uint32_t plane) {
         ML_Assert(plane < PLANES_NUM);
 
         return m_vPlane[plane];
       }
   };
 
-  ML_INLINE void DecomposeProjection(eStyle originStyle, eStyle depthStyle, const float4x4 &proj, uint32_t *puiFlags,
+  ML_INLINE void DecomposeProjection(eStyle originStyle, eStyle depthStyle, const float4x4 &proj, stl::uint32_t *puiFlags,
                                      float *pfSettings15, float *pfUnproject2, float *pfFrustum4,
                                      float *pfProject3, float *pfSafeNearZ) {
     float4 vPlane[PLANES_NUM];

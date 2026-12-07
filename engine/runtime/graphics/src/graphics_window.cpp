@@ -17,22 +17,22 @@ namespace Engine::Application {
     this->nativeWindow = window;
   }
 
-  uint32_t GraphicsWindow::getInitialWidth() const {
+  stl::uint32_t GraphicsWindow::getInitialWidth() const {
     return initialWidth;
   }
 
-  uint32_t GraphicsWindow::getInitialHeight() const {
+  stl::uint32_t GraphicsWindow::getInitialHeight() const {
     return initialHeight;
   }
 
-  uint32_t GraphicsWindow::getWidth() const {
+  stl::uint32_t GraphicsWindow::getWidth() const {
     if (!nativeWindow)
       return 0;
 
     return nativeWindow->getPixelWidth();
   }
 
-  uint32_t GraphicsWindow::getHeight() const {
+  stl::uint32_t GraphicsWindow::getHeight() const {
     if (!nativeWindow)
       return 0;
 
@@ -55,7 +55,7 @@ namespace Engine::Application {
     nativeWindow->maximize();
   }
 
-  void GraphicsWindow::resize(uint32_t width, uint32_t height) const {
+  void GraphicsWindow::resize(stl::uint32_t width, stl::uint32_t height) const {
     nativeWindow->resize(width, height);
   }
 

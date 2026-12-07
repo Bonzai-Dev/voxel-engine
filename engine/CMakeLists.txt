@@ -33,8 +33,9 @@ add_subdirectory(thirdparty)
 
 add_library(engine-shaders INTERFACE)
 
-
 # Linking modules
+add_subdirectory(runtime/stl)
+
 add_subdirectory(runtime/core)
 
 add_subdirectory(runtime/math)
@@ -57,6 +58,7 @@ add_library(voxel-engine::engine ALIAS engine)
 target_link_libraries(
     engine INTERFACE
     engine-core
+    engine-stl
     engine-application
     engine-events
     engine-game

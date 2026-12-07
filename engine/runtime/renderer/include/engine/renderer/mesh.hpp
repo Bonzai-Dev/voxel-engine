@@ -1,6 +1,7 @@
 #pragma once
-#include <string>
-#include <vector>
+#include <../../../../stl/include/engine/stl/cstdint.hpp>
+#include <../../../../stl/include/engine/stl/string.hpp>
+#include <../../../../stl/include/engine/stl/vector.hpp>
 #include <engine/math/math.hpp>
 
 namespace Engine::Renderer {
@@ -13,9 +14,9 @@ namespace Engine::Renderer {
   };
 
   struct Mesh {
-    std::vector<Vertex> vertices;
-    std::vector<uint32_t> indices;
+    stl::vector<Vertex> vertices;
+    stl::vector<stl::uint32_t> indices;
 
-    std::string name;
+    stl::string name;
   };
 }

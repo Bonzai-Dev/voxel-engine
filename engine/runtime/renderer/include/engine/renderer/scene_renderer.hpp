@@ -1,5 +1,5 @@
 #pragma once
-#include <engine/core/shared_pointer.hpp>
+#include <../../../../stl/include/engine/stl/memory.hpp>
 #include "renderer_resource.hpp"
 
 namespace Engine::Application {

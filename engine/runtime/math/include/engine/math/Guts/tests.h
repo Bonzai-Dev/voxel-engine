@@ -133,7 +133,7 @@ void ML_Tests() {
         const Quatf tiny(1e-8f, float3(0.0f, 1.0f, 0.0f));
         ML_Assert(abs(tiny.GetRotation().y - 1e-8f) < 1e-12f);
 
-        for (uint32_t i = 0; i <= 16; i++) {
+        for (stl::uint32_t i = 0; i <= 16; i++) {
             const float t = float(i) / 16.0f;
             const float3 expected = Quatf(t * 1.5707963267948966f, float3(0.0f, 0.0f, 1.0f)) * v;
             ML_Assert(all(abs(Slerp(identity, quarterTurn, t) * v - expected) < float3(Test_Eps)));
@@ -164,11 +164,11 @@ void ML_Tests() {
         const float3 translation(10.0f, 20.0f, 30.0f);
         const float3 scales[] = {float3(2.0f), float3(2.0f, 3.0f, 4.0f), float3(-2.0f, 0.0f, 4.0f)};
 
-        for (uint32_t i = 0; i < 3; i++) {
+        for (stl::uint32_t i = 0; i < 3; i++) {
             float4x4 matrix;
             matrix.SetupByTQS(translation, rotation, scales[i]);
 
-            for (uint32_t j = 0; j < 3; j++) {
+            for (stl::uint32_t j = 0; j < 3; j++) {
                 const float3 v(float(j + 1), float(j) - 2.0f, 0.5f - float(j));
                 ML_Assert(all(abs(rotation * v - a * (b * v)) < float3(Test_Eps)));
                 ML_Assert(all(abs(matrix * v - (translation + rotation * (scales[i] * v))) < float3(Test_Eps)));
@@ -224,7 +224,7 @@ void ML_Tests() {
         const Quatd tiny(1e-16, double3(0.0, 1.0, 0.0));
         ML_Assert(abs(tiny.GetRotation().y - 1e-16) < 1e-28);
 
-        for (uint32_t i = 0; i <= 16; i++) {
+        for (stl::uint32_t i = 0; i <= 16; i++) {
             const double t = double(i) / 16.0;
             const double3 expected = Quatd(t * 1.5707963267948966, double3(0.0, 0.0, 1.0)) * v;
             ML_Assert(all(abs(Slerp(identity, quarterTurn, t) * v - expected) < double3(quatdEps)));
@@ -255,11 +255,11 @@ void ML_Tests() {
         const double3 translation(10.0, 20.0, 30.0);
         const double3 scales[] = {double3(2.0), double3(2.0, 3.0, 4.0), double3(-2.0, 0.0, 4.0)};
 
-        for (uint32_t i = 0; i < 3; i++) {
+        for (stl::uint32_t i = 0; i < 3; i++) {
             double4x4 matrix;
             matrix.SetupByTQS(translation, rotation, scales[i]);
 
-            for (uint32_t j = 0; j < 3; j++) {
+            for (stl::uint32_t j = 0; j < 3; j++) {
                 const double3 v(double(j + 1), double(j) - 2.0, 0.5 - double(j));
                 ML_Assert(all(abs(rotation * v - a * (b * v)) < double3(quatdEps)));
                 ML_Assert(all(abs(matrix * v - (translation + rotation * (scales[i] * v))) < double3(quatdEps)));
@@ -272,7 +272,7 @@ void ML_Tests() {
         const double3 axis = normalize(double3(1.0 + 1e-10, 2.0 - 1e-10, -3.0 + 1e-9));
         const double angles[] = {0.02, 0.00028, 0.00029, 1e-5, 1e-8};
 
-        for (uint32_t i = 0; i < 5; i++) {
+        for (stl::uint32_t i = 0; i < 5; i++) {
             const Quatd end(angles[i], axis);
             const Quatd midpoint = Slerp(identity, -end, 0.25);
             const double3 expected = axis * (angles[i] * 0.25);
@@ -283,7 +283,7 @@ void ML_Tests() {
     { // float rotation between parallel and nearly parallel directions
         const float3 from(0.0f, 0.0f, 1.0f);
         const float angles[] = {0.0f, 1e-4f, 0.8f, 2.8f};
-        for (uint32_t i = 0; i < 4; i++) {
+        for (stl::uint32_t i = 0; i < 4; i++) {
             const float3 to(sin(angles[i]), 0.0f, cos(angles[i]));
             float4x4 rotation;
             rotation.SetupByRotation(from, to);
@@ -305,9 +305,9 @@ void ML_Tests() {
         ML_Assert(all(abs(Slerp(from, -from, 0.0f) - from) < float4(Test_Eps)));
         ML_Assert(all(abs(Slerp(from, -from, 1.0f) + from) < float4(Test_Eps)));
         const float angles[] = {0.0f, 0.05f, 0.8f, 2.8f, 3.13f};
-        for (uint32_t i = 0; i < 5; i++) {
+        for (stl::uint32_t i = 0; i < 5; i++) {
             const float4 to(cos(angles[i]), sin(angles[i]), 0.0f, 0.0f);
-            for (uint32_t j = 0; j <= 4; j++) {
+            for (stl::uint32_t j = 0; j <= 4; j++) {
                 const float t = float(j) / 4.0f;
                 const float4 expected(cos(angles[i] * t), sin(angles[i] * t), 0.0f, 0.0f);
                 // Near-antipodal interpolation amplifies rounding in the input dot product.
@@ -326,7 +326,7 @@ void ML_Tests() {
     { // double rotation between parallel and nearly parallel directions
         const double3 from(0.0, 0.0, 1.0);
         const double angles[] = {0.0, 1e-4, 0.8, 2.8};
-        for (uint32_t i = 0; i < 4; i++) {
+        for (stl::uint32_t i = 0; i < 4; i++) {
             const double3 to(sin(angles[i]), 0.0, cos(angles[i]));
             double4x4 rotation;
             rotation.SetupByRotation(from, to);
@@ -348,9 +348,9 @@ void ML_Tests() {
         ML_Assert(all(abs(Slerp(from, -from, 0.0) - from) < double4(1e-12)));
         ML_Assert(all(abs(Slerp(from, -from, 1.0) + from) < double4(1e-12)));
         const double angles[] = {0.0, 0.00014, 0.00015, 0.05, 0.8, 2.8, 3.13};
-        for (uint32_t i = 0; i < 7; i++) {
+        for (stl::uint32_t i = 0; i < 7; i++) {
             const double4 to(cos(angles[i]), sin(angles[i]), 0.0, 0.0);
-            for (uint32_t j = 0; j <= 4; j++) {
+            for (stl::uint32_t j = 0; j <= 4; j++) {
                 const double t = double(j) / 4.0;
                 const double4 expected(cos(angles[i] * t), sin(angles[i] * t), 0.0, 0.0);
                 ML_Assert(all(abs(Slerp(from, to, t) - expected) < double4(1e-12)));
@@ -367,19 +367,19 @@ void ML_Tests() {
     { // Full-precision reciprocal preserves zero/infinity and avoids intermediate overflow
         const double infinity = double4(c_v4d_Inf).x;
         const double inputs[] = {0.0, -0.0, infinity, -infinity, 1e-308, -1e-308, 3.0, -7.0};
-        for (uint32_t i = 0; i < 8; i++) {
+        for (stl::uint32_t i = 0; i < 8; i++) {
             const double4 result(v4d_rcp(double4(inputs[i]).ymm));
             ML_Assert(all(result == double4(1.0 / inputs[i])));
         }
     }
 
-    const uint32_t N = 10000;
+    const stl::uint32_t N = 10000;
     const float R = 10000.0f;
 
-    uint32_t rngState = 1983;
+    stl::uint32_t rngState = 1983;
     Rng::Hash::Initialize(rngState, 0, 0);
 
-    for (uint32_t i = 0; i < N; i++) {
+    for (stl::uint32_t i = 0; i < N; i++) {
         { // Ops
             float x1 = (Rng::Hash::GetFloat(rngState) - 0.5f) * R;
             float y1 = (Rng::Hash::GetFloat(rngState) - 0.5f) * R;
@@ -434,71 +434,71 @@ void ML_Tests() {
             if (w2 > -1 && w2 < 1)
                 w2 = 1;
 
-            TestOp_x2(int2, int32_t, -);
-            TestOp_x2(int2, int32_t, +);
-            TestOp_x2(int2, int32_t, *);
-            TestOp_x2(int2, int32_t, /);
+            TestOp_x2(int2, stl::int32_t, -);
+            TestOp_x2(int2, stl::int32_t, +);
+            TestOp_x2(int2, stl::int32_t, *);
+            TestOp_x2(int2, stl::int32_t, /);
 
-            TestOp_x3(int3, int32_t, -);
-            TestOp_x3(int3, int32_t, +);
-            TestOp_x3(int3, int32_t, *);
-            TestOp_x3(int3, int32_t, /);
+            TestOp_x3(int3, stl::int32_t, -);
+            TestOp_x3(int3, stl::int32_t, +);
+            TestOp_x3(int3, stl::int32_t, *);
+            TestOp_x3(int3, stl::int32_t, /);
 
-            TestOp_x4(int4, int32_t, -);
-            TestOp_x4(int4, int32_t, +);
-            TestOp_x4(int4, int32_t, *);
-            TestOp_x4(int4, int32_t, /);
+            TestOp_x4(int4, stl::int32_t, -);
+            TestOp_x4(int4, stl::int32_t, +);
+            TestOp_x4(int4, stl::int32_t, *);
+            TestOp_x4(int4, stl::int32_t, /);
 
-            TestOp_x2(uint2, uint32_t, -);
-            TestOp_x2(uint2, uint32_t, +);
-            TestOp_x2(uint2, uint32_t, *);
-            TestOp_x2(uint2, uint32_t, /);
+            TestOp_x2(uint2, stl::uint32_t, -);
+            TestOp_x2(uint2, stl::uint32_t, +);
+            TestOp_x2(uint2, stl::uint32_t, *);
+            TestOp_x2(uint2, stl::uint32_t, /);
 
-            TestOp_x3(uint3, uint32_t, -);
-            TestOp_x3(uint3, uint32_t, +);
-            TestOp_x3(uint3, uint32_t, *);
-            TestOp_x3(uint3, uint32_t, /);
+            TestOp_x3(uint3, stl::uint32_t, -);
+            TestOp_x3(uint3, stl::uint32_t, +);
+            TestOp_x3(uint3, stl::uint32_t, *);
+            TestOp_x3(uint3, stl::uint32_t, /);
 
-            TestOp_x4(uint4, uint32_t, -);
-            TestOp_x4(uint4, uint32_t, +);
-            TestOp_x4(uint4, uint32_t, *);
-            TestOp_x4(uint4, uint32_t, /);
+            TestOp_x4(uint4, stl::uint32_t, -);
+            TestOp_x4(uint4, stl::uint32_t, +);
+            TestOp_x4(uint4, stl::uint32_t, *);
+            TestOp_x4(uint4, stl::uint32_t, /);
         }
 
         { // Integer ops
-            uint32_t x1 = Rng::Hash::GetUint(rngState);
-            uint32_t y1 = Rng::Hash::GetUint(rngState);
-            uint32_t z1 = Rng::Hash::GetUint(rngState);
-            uint32_t w1 = Rng::Hash::GetUint(rngState);
+            stl::uint32_t x1 = Rng::Hash::GetUint(rngState);
+            stl::uint32_t y1 = Rng::Hash::GetUint(rngState);
+            stl::uint32_t z1 = Rng::Hash::GetUint(rngState);
+            stl::uint32_t w1 = Rng::Hash::GetUint(rngState);
 
-            uint32_t x2 = Rng::Hash::GetUint(rngState);
-            uint32_t y2 = Rng::Hash::GetUint(rngState);
-            uint32_t z2 = Rng::Hash::GetUint(rngState);
-            uint32_t w2 = Rng::Hash::GetUint(rngState);
+            stl::uint32_t x2 = Rng::Hash::GetUint(rngState);
+            stl::uint32_t y2 = Rng::Hash::GetUint(rngState);
+            stl::uint32_t z2 = Rng::Hash::GetUint(rngState);
+            stl::uint32_t w2 = Rng::Hash::GetUint(rngState);
 
-            TestOp_x2(int2, int32_t, &);
-            TestOp_x2(int2, int32_t, |);
-            TestOp_x2(int2, int32_t, ^);
+            TestOp_x2(int2, stl::int32_t, &);
+            TestOp_x2(int2, stl::int32_t, |);
+            TestOp_x2(int2, stl::int32_t, ^);
 
-            TestOp_x3(int3, int32_t, &);
-            TestOp_x3(int3, int32_t, |);
-            TestOp_x3(int3, int32_t, ^);
+            TestOp_x3(int3, stl::int32_t, &);
+            TestOp_x3(int3, stl::int32_t, |);
+            TestOp_x3(int3, stl::int32_t, ^);
 
-            TestOp_x4(int4, int32_t, &);
-            TestOp_x4(int4, int32_t, |);
-            TestOp_x4(int4, int32_t, ^);
+            TestOp_x4(int4, stl::int32_t, &);
+            TestOp_x4(int4, stl::int32_t, |);
+            TestOp_x4(int4, stl::int32_t, ^);
 
-            TestOp_x2(uint2, uint32_t, &);
-            TestOp_x2(uint2, uint32_t, |);
-            TestOp_x2(uint2, uint32_t, ^);
+            TestOp_x2(uint2, stl::uint32_t, &);
+            TestOp_x2(uint2, stl::uint32_t, |);
+            TestOp_x2(uint2, stl::uint32_t, ^);
 
-            TestOp_x3(uint3, uint32_t, &);
-            TestOp_x3(uint3, uint32_t, |);
-            TestOp_x3(uint3, uint32_t, ^);
+            TestOp_x3(uint3, stl::uint32_t, &);
+            TestOp_x3(uint3, stl::uint32_t, |);
+            TestOp_x3(uint3, stl::uint32_t, ^);
 
-            TestOp_x4(uint4, uint32_t, &);
-            TestOp_x4(uint4, uint32_t, |);
-            TestOp_x4(uint4, uint32_t, ^);
+            TestOp_x4(uint4, stl::uint32_t, &);
+            TestOp_x4(uint4, stl::uint32_t, |);
+            TestOp_x4(uint4, stl::uint32_t, ^);
 
             // Shifts and mod: use sane 2nd arg
             x1 &= 0x7FFFFFFF;
@@ -511,23 +511,23 @@ void ML_Tests() {
             z2 &= 31;
             w2 &= 31;
 
-            TestOp_x2(int2, int32_t, <<);
-            TestOp_x2(int2, int32_t, >>);
+            TestOp_x2(int2, stl::int32_t, <<);
+            TestOp_x2(int2, stl::int32_t, >>);
 
-            TestOp_x3(int3, int32_t, <<);
-            TestOp_x3(int3, int32_t, >>);
+            TestOp_x3(int3, stl::int32_t, <<);
+            TestOp_x3(int3, stl::int32_t, >>);
 
-            TestOp_x4(int4, int32_t, <<);
-            TestOp_x4(int4, int32_t, >>);
+            TestOp_x4(int4, stl::int32_t, <<);
+            TestOp_x4(int4, stl::int32_t, >>);
 
-            TestOp_x2(uint2, uint32_t, <<);
-            TestOp_x2(uint2, uint32_t, >>);
+            TestOp_x2(uint2, stl::uint32_t, <<);
+            TestOp_x2(uint2, stl::uint32_t, >>);
 
-            TestOp_x3(uint3, uint32_t, <<);
-            TestOp_x3(uint3, uint32_t, >>);
+            TestOp_x3(uint3, stl::uint32_t, <<);
+            TestOp_x3(uint3, stl::uint32_t, >>);
 
-            TestOp_x4(uint4, uint32_t, <<);
-            TestOp_x4(uint4, uint32_t, >>);
+            TestOp_x4(uint4, stl::uint32_t, <<);
+            TestOp_x4(uint4, stl::uint32_t, >>);
 
             // Avoid division by "0"
             if (!x2)
@@ -542,12 +542,12 @@ void ML_Tests() {
             if (!w2)
                 w2 = 1;
 
-            TestOp_x2(int2, int32_t, %);
-            TestOp_x3(int3, int32_t, %);
-            TestOp_x4(int4, int32_t, %);
-            TestOp_x2(uint2, uint32_t, %);
-            TestOp_x3(uint3, uint32_t, %);
-            TestOp_x4(uint4, uint32_t, %);
+            TestOp_x2(int2, stl::int32_t, %);
+            TestOp_x3(int3, stl::int32_t, %);
+            TestOp_x4(int4, stl::int32_t, %);
+            TestOp_x2(uint2, stl::uint32_t, %);
+            TestOp_x3(uint3, stl::uint32_t, %);
+            TestOp_x4(uint4, stl::uint32_t, %);
         }
 
         { // Math [-INF, INF]
@@ -827,13 +827,13 @@ void ML_Tests() {
         float z1 = (Rng::Hash::GetFloat(rngState) - 0.5f) * R;
         float w1 = (Rng::Hash::GetFloat(rngState) - 0.5f) * R;
 
-        TestEqual_x2(int2, int32_t);
-        TestEqual_x3(int3, int32_t);
-        TestEqual_x4(int4, int32_t);
+        TestEqual_x2(int2, stl::int32_t);
+        TestEqual_x3(int3, stl::int32_t);
+        TestEqual_x4(int4, stl::int32_t);
 
-        TestEqual_x2(uint2, uint32_t);
-        TestEqual_x3(uint3, uint32_t);
-        TestEqual_x4(uint4, uint32_t);
+        TestEqual_x2(uint2, stl::uint32_t);
+        TestEqual_x3(uint3, stl::uint32_t);
+        TestEqual_x4(uint4, stl::uint32_t);
 
         TestEqual_x2(float2, float);
         TestEqual_x3(float3, float);
@@ -843,13 +843,13 @@ void ML_Tests() {
         TestEqual_x3(double3, double);
         TestEqual_x4(double4, double);
 
-        TestNotEqual_x2(int2, int32_t);
-        TestNotEqual_x3(int3, int32_t);
-        TestNotEqual_x4(int4, int32_t);
+        TestNotEqual_x2(int2, stl::int32_t);
+        TestNotEqual_x3(int3, stl::int32_t);
+        TestNotEqual_x4(int4, stl::int32_t);
 
-        TestNotEqual_x2(uint2, uint32_t);
-        TestNotEqual_x3(uint3, uint32_t);
-        TestNotEqual_x4(uint4, uint32_t);
+        TestNotEqual_x2(uint2, stl::uint32_t);
+        TestNotEqual_x3(uint3, stl::uint32_t);
+        TestNotEqual_x4(uint4, stl::uint32_t);
 
         TestNotEqual_x2(float2, float);
         TestNotEqual_x3(float3, float);

@@ -1,13 +1,14 @@
-#include <cstddef>
-#include <cstdint>
 #include <cstring>
 #include <fstream>
 #include <stdexcept>
-#include <vector>
+#include <../../stl/include/engine/stl/array.hpp>
+#include <engine/core/cstddef.hpp>
+#include <../../stl/include/engine/stl/cstdint.hpp>
+#include <../../stl/include/engine/stl/vector.hpp>
 #include <SDL3/SDL.h>
 
 #include <engine/core/filesystem.hpp>
-#include <engine/core/shared_pointer.hpp>
+#include <../../stl/include/engine/stl/memory.hpp>
 #include <engine/graphics/graphics_window.hpp>
 #include <engine/renderer/renderer_context.hpp>
 #include <engine/game/game_viewport_manager.hpp>
@@ -15,7 +16,7 @@
 #include "engine/renderer/mesh.hpp"
 
 namespace {
-  constexpr uint32_t framesInFlight = 3;
+  constexpr Engine::stl::uint32_t framesInFlight = 3;
 
   const Engine::Renderer::Mesh triangleMesh {
     {
@@ -54,7 +55,7 @@ namespace {
       nriWindow.x11.dpy = SDL_GetPointerProperty(
         properties, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr
       );
-      nriWindow.x11.window = static_cast<std::uint64_t>(SDL_GetNumberProperty(
+      nriWindow.x11.window = static_cast<stl::uint64_t>(SDL_GetNumberProperty(
         properties, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0
       ));
     }
@@ -97,9 +98,9 @@ namespace Engine::Game {
     nri::SwapChain *swapChain = nullptr;
     nri::PipelineLayout *pipelineLayout = nullptr;
     nri::Pipeline *pipeline = nullptr;
-    std::vector<Frame> images;
-    uint32_t width = 0;
-    uint32_t height = 0;
+    stl::vector<Frame> images;
+    stl::uint32_t width = 0;
+    stl::uint32_t height = 0;
   };
 
   GameViewportManager::GameViewportManager(const SharedPtr<Renderer::RendererContext> &rendererContext):
@@ -111,8 +112,8 @@ namespace Engine::Game {
 
     // Vertex buffer
     {
-      const uint64_t vertexBufferSize = triangleMesh.vertices.size() * sizeof(Renderer::Vertex);
-      const uint64_t indexBufferSize = triangleMesh.indices.size() * sizeof(uint32_t);
+      const stl::uint64_t vertexBufferSize = triangleMesh.vertices.size() * sizeof(Renderer::Vertex);
+      const stl::uint64_t indexBufferSize = triangleMesh.indices.size() * sizeof(stl::uint32_t);
       {
         nri::BufferDesc bufferDesc = {};
         bufferDesc.size = vertexBufferSize + indexBufferSize;
@@ -125,8 +126,8 @@ namespace Engine::Game {
         resourceGroupDesc.bufferNum = 1;
         resourceGroupDesc.buffers = &geometryBuffer;
 
-        const size_t allocationOffset = memoryAllocations.size();
-        const size_t allocationNum = rendererContext->CalculateAllocationNumber(
+        const stl::size_t allocationOffset = memoryAllocations.size();
+        const stl::size_t allocationNum = rendererContext->CalculateAllocationNumber(
           rendererContext->getDevice(), resourceGroupDesc
         );
         memoryAllocations.resize(allocationOffset + allocationNum, nullptr);
@@ -147,8 +148,8 @@ namespace Engine::Game {
         resourceGroupDesc.memoryLocation = nri::MemoryLocation::DEVICE_UPLOAD;
         resourceGroupDesc.bufferNum = 1;
         resourceGroupDesc.buffers = &staging;
-        const size_t allocationOffset = memoryAllocations.size();
-        const size_t allocationNum = rendererContext->CalculateAllocationNumber(
+        const stl::size_t allocationOffset = memoryAllocations.size();
+        const stl::size_t allocationNum = rendererContext->CalculateAllocationNumber(
           rendererContext->getDevice(), resourceGroupDesc
         );
         memoryAllocations.resize(allocationOffset + allocationNum, nullptr);
@@ -160,7 +161,7 @@ namespace Engine::Game {
         void *data = rendererContext->MapBuffer(*staging, 0, stagingDesc.size);
         // Upload vertices first
         memcpy(data, static_cast<const void*>(triangleMesh.vertices.data()), vertexBufferSize);
-        memcpy(static_cast<uint8_t*>(data) + vertexBufferSize, triangleMesh.indices.data(), indexBufferSize);
+        memcpy(static_cast<stl::uint8_t*>(data) + vertexBufferSize, triangleMesh.indices.data(), indexBufferSize);
 
         rendererContext->UnmapBuffer(*staging);
 
@@ -242,12 +243,12 @@ namespace Engine::Game {
       return;
 
     SwapChain &swapChain = swapChains.at(&window);
-    uint32_t frameIndex = frameCount % swapChain.images.size();
+    stl::uint32_t frameIndex = frameCount % swapChain.images.size();
 
     const Frame &currentFrame = swapChain.images[frameIndex];
     nri::Fence *acquireSemaphore = currentFrame.acquireSemaphore;
 
-    uint32_t swapChainTextureIndex = 0;
+    stl::uint32_t swapChainTextureIndex = 0;
     {
       if (frameCount >= swapChain.images.size())
         rendererContext->Wait(*frameFence, frameCount);
@@ -295,7 +296,7 @@ namespace Engine::Game {
         rendererContext->CmdSetPipelineLayout(*commandBuffer, nri::BindPoint::GRAPHICS, *swapChain.pipelineLayout);
         rendererContext->CmdSetPipeline(*commandBuffer, *swapChain.pipeline);
 
-        const uint64_t vertexDataSize = triangleMesh.vertices.size() * sizeof(Renderer::Vertex);
+        const stl::uint64_t vertexDataSize = triangleMesh.vertices.size() * sizeof(Renderer::Vertex);
         rendererContext->CmdSetIndexBuffer(
           *commandBuffer, *geometryBuffer, vertexDataSize, nri::IndexType::UINT32
         );
@@ -320,7 +321,7 @@ namespace Engine::Game {
         rendererContext->CmdSetScissors(*commandBuffer, &scissor, 1);
 
         nri::DrawIndexedDesc drawIndexedDesc = {};
-        drawIndexedDesc.indexNum = static_cast<uint32_t>(triangleMesh.indices.size());
+        drawIndexedDesc.indexNum = static_cast<stl::uint32_t>(triangleMesh.indices.size());
         drawIndexedDesc.instanceNum = 1;
 
         rendererContext->CmdDrawIndexed(
@@ -338,14 +339,14 @@ namespace Engine::Game {
 
     rendererContext->EndCommandBuffer(*commandBuffer);
 
-    const uint64_t nextFrameCount = frameCount + 1;
+    const stl::uint64_t nextFrameCount = frameCount + 1;
     {
       // Submit
-      const std::array textureAcquiredFences = {
+      const stl::array textureAcquiredFences = {
         nri::FenceSubmitDesc{acquireSemaphore, 0, nri::StageBits::COLOR_ATTACHMENT},
       };
 
-      const std::array renderingFinishedFences = {
+      const stl::array renderingFinishedFences = {
         nri::FenceSubmitDesc{swapChainPresentFrame.releaseSemaphore}
       };
 
@@ -399,7 +400,7 @@ namespace Engine::Game {
     SwapChain &swapChain = swapChains.insert({&window, SwapChain()}).first->second;
     rendererContext->CreateSwapChain(rendererContext->getDevice(), swapChainDesc, swapChain.swapChain);
 
-    uint32_t textureCount = 0;
+    stl::uint32_t textureCount = 0;
     nri::Texture *const *textures = rendererContext->GetSwapChainTextures(*swapChain.swapChain, textureCount);
     swapChain.images.resize(textureCount);
 
@@ -408,7 +409,7 @@ namespace Engine::Game {
     // Creating swap chain
     {
       nri::Format depthFormat = nri::GetSupportedDepthFormat(*rendererContext, rendererContext->getDevice(), 24, false);
-      for (uint32_t i = 0; i < textureCount; ++i) {
+      for (stl::uint32_t i = 0; i < textureCount; ++i) {
         Frame &image = swapChain.images[i];
         image.texture = textures[i];
 
@@ -446,7 +447,7 @@ namespace Engine::Game {
       layoutDesc.shaderStages = nri::StageBits::VERTEX_SHADER | nri::StageBits::FRAGMENT_SHADER;
       (rendererContext->CreatePipelineLayout(rendererContext->getDevice(), layoutDesc, swapChain.pipelineLayout));
 
-      const std::vector<uint8_t> shaderBytecode = Core::FileSystem::readBytes(
+      const stl::vector<stl::byte> shaderBytecode = Core::FileSystem::readBytes(
         "resources/shaders/triangle.spv"
       );
       const nri::ShaderDesc shaders[] = {

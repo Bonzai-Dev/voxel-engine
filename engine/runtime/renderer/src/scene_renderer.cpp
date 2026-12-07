@@ -1,4 +1,4 @@
-#include <engine/core/shared_pointer.hpp>
+#include <../../stl/include/engine/stl/memory.hpp>
 #include <engine/renderer/renderer_context.hpp>
 #include <engine/renderer/scene_renderer.hpp>
 

@@ -1,5 +1,5 @@
 #pragma once
-#include <engine/core/shared_pointer.hpp>
+#include <../../../../stl/include/engine/stl/memory.hpp>
 
 namespace Engine::Application {
   class GraphicsWindow;

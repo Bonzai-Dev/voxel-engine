@@ -1,7 +1,7 @@
 #pragma once
-#include <cstdint>
+#include <../../../../stl/include/engine/stl/cstdint.hpp>
 #include <memory>
-#include <engine/core/shared_pointer.hpp>
+#include <../../../../stl/include/engine/stl/memory.hpp>
 #include "renderer_resource.hpp"
 
 namespace Engine::Application {
@@ -25,8 +25,8 @@ namespace Engine::Renderer {
 
       void render(
         const SharedPtr<Application::GraphicsWindow> &window,
-        uint32_t width,
-        uint32_t height
+        stl::uint32_t width,
+        stl::uint32_t height
       );
 
       void createViewport(const SharedPtr<Application::GraphicsWindow> &window);

@@ -1,20 +1,21 @@
 #pragma once
+#include <../../../../stl/include/engine/stl/cstdint.hpp>
 #include "window_events.hpp"
 #include "event.hpp"
 
 namespace Engine::Events {
   class KeyEvent: public WindowEvent {
     public:
-      KeyEvent(std::uint32_t keyCode, EventType eventType, const char *name, std::uint64_t windowId):
+      KeyEvent(stl::uint32_t keyCode, EventType eventType, const char *name, stl::uint64_t windowId):
       WindowEvent(eventType, name, windowId), keyCode(keyCode) {
       }
 
-      const std::uint32_t keyCode;
+      const stl::uint32_t keyCode;
   };
 
   class KeyPressedEvent: public KeyEvent {
     public:
-      KeyPressedEvent(std::uint32_t keyCode, bool repeated, std::uint64_t windowId):
+      KeyPressedEvent(stl::uint32_t keyCode, bool repeated, stl::uint64_t windowId):
       KeyEvent(keyCode, EventType::KeyPressed, "KeyPressed", windowId), repeated(repeated) {
       }
 
@@ -24,19 +25,19 @@ namespace Engine::Events {
 
   class KeyReleasedEvent: public KeyEvent {
     public:
-      KeyReleasedEvent(std::uint32_t keyCode, std::uint64_t windowId):
+      KeyReleasedEvent(stl::uint32_t keyCode, stl::uint64_t windowId):
       KeyEvent(keyCode, EventType::KeyReleased, "KeyReleased", windowId) {
       }
   };
 
   class WindowMouseLeave: public WindowEvent {
     public:
-      WindowMouseLeave(std::uint32_t windowId) : WindowEvent(EventType::WindowMouseEnter, "WindowMouseLeave", windowId) {}
+      WindowMouseLeave(stl::uint32_t windowId) : WindowEvent(EventType::WindowMouseEnter, "WindowMouseLeave", windowId) {}
   };
 
   class WindowMouseMotion: public WindowEvent {
     public:
-      WindowMouseMotion(float deltaX, float deltaY, float positionX, float positionY, std::uint32_t windowId) :
+      WindowMouseMotion(float deltaX, float deltaY, float positionX, float positionY, stl::uint32_t windowId) :
       WindowEvent(EventType::MouseMotion, "MouseMotion", windowId),
       x(positionX), y(positionY), deltaX(deltaX), deltaY(deltaY) {
       }

@@ -10,8 +10,8 @@
 // https://ieeexplore.ieee.org/document/4610935
 // https://en.wikipedia.org/wiki/Half-precision_floating-point_format
 struct fp16 {
-    static constexpr uint32_t eBits = 5;
-    static constexpr uint32_t mBits = 10;
+    static constexpr stl::uint32_t eBits = 5;
+    static constexpr stl::uint32_t mBits = 10;
     static constexpr bool sign = true;
     static constexpr bool inf = true;
 };
@@ -20,39 +20,39 @@ struct fp16 {
 // https://cloud.google.com/tpu/docs/bfloat16
 // https://en.wikipedia.org/wiki/Bfloat16_floating-point_format
 struct bf16 {
-    static constexpr uint32_t eBits = 8;
-    static constexpr uint32_t mBits = 7;
+    static constexpr stl::uint32_t eBits = 8;
+    static constexpr stl::uint32_t mBits = 7;
     static constexpr bool sign = true;
     static constexpr bool inf = true;
 };
 
 // Packed Float - R11G11B10F
 struct fp11u {
-    static constexpr uint32_t eBits = 5;
-    static constexpr uint32_t mBits = 6;
+    static constexpr stl::uint32_t eBits = 5;
+    static constexpr stl::uint32_t mBits = 6;
     static constexpr bool sign = false;
     static constexpr bool inf = true;
 };
 
 struct fp10u {
-    static constexpr uint32_t eBits = 5;
-    static constexpr uint32_t mBits = 5;
+    static constexpr stl::uint32_t eBits = 5;
+    static constexpr stl::uint32_t mBits = 5;
     static constexpr bool sign = false;
     static constexpr bool inf = true;
 };
 
 // https://en.wikipedia.org/wiki/Minifloat
 struct fp8_e5m2 {
-    static constexpr uint32_t eBits = 5;
-    static constexpr uint32_t mBits = 2;
+    static constexpr stl::uint32_t eBits = 5;
+    static constexpr stl::uint32_t mBits = 2;
     static constexpr bool sign = true;
     static constexpr bool inf = true;
 };
 
 // NVIDIA/OCP (i.e. fn, not fnuz)
 struct fp8_e4m3 {
-    static constexpr uint32_t eBits = 4;
-    static constexpr uint32_t mBits = 3;
+    static constexpr stl::uint32_t eBits = 4;
+    static constexpr stl::uint32_t mBits = 3;
     static constexpr bool sign = true;
     static constexpr bool inf = false;
 };
@@ -63,83 +63,83 @@ struct fp8_e4m3 {
 
 // Scalar
 template <typename FORMAT>
-ML_INLINE uint32_t ToSmallFloat(float x) {
-    constexpr int32_t E_BITS = (int32_t)FORMAT::eBits;
-    constexpr int32_t M_BITS = (int32_t)FORMAT::mBits;
-    constexpr int32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
-    constexpr uint32_t E_MASK = (1u << E_BITS) - 1u;
-    constexpr uint32_t M_MASK = (1u << M_BITS) - 1u;
-    constexpr uint32_t M_SHIFT = 23u - M_BITS;
-    constexpr uint32_t INF = E_MASK << M_BITS;
+ML_INLINE stl::uint32_t ToSmallFloat(float x) {
+    constexpr stl::int32_t E_BITS = (stl::int32_t)FORMAT::eBits;
+    constexpr stl::int32_t M_BITS = (stl::int32_t)FORMAT::mBits;
+    constexpr stl::int32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
+    constexpr stl::uint32_t E_MASK = (1u << E_BITS) - 1u;
+    constexpr stl::uint32_t M_MASK = (1u << M_BITS) - 1u;
+    constexpr stl::uint32_t M_SHIFT = 23u - M_BITS;
+    constexpr stl::uint32_t INF = E_MASK << M_BITS;
 
     static_assert(M_BITS > 0 && M_BITS < 23);
     static_assert(E_BITS > 0 && E_BITS < 8);
 
-    uint32_t f32 = *(uint32_t*)&x;
+    stl::uint32_t f32 = *(stl::uint32_t*)&x;
 
     // Sign and abs
-    uint32_t s = 0;
+    stl::uint32_t s = 0;
     if constexpr (FORMAT::sign)
         s = (f32 & 0x80000000) >> (31u - E_BITS - M_BITS);
 
     f32 &= 0x7FFFFFFF; // abs now
 
     // Extract exponent and mantissa
-    int32_t e = (int32_t)(f32 >> 23) - E_BIAS;
+    stl::int32_t e = (stl::int32_t)(f32 >> 23) - E_BIAS;
 
-    int32_t is_normal = (int32_t)(e > 0);
-    uint32_t shift = is_normal ? M_SHIFT : M_SHIFT + 1 - e;
+    stl::int32_t is_normal = (stl::int32_t)(e > 0);
+    stl::uint32_t shift = is_normal ? M_SHIFT : M_SHIFT + 1 - e;
     if (shift > 25) // "min" in SSE
         return s;
 
-    uint32_t m = (f32 & 0x007FFFFF) | 0x00800000; // with hidden bit
+    stl::uint32_t m = (f32 & 0x007FFFFF) | 0x00800000; // with hidden bit
 
     // Rounding (ties to even)
-    uint32_t bias = (1u << (shift - 1u)) - 1u; // 0.4999...
+    stl::uint32_t bias = (1u << (shift - 1u)) - 1u; // 0.4999...
     bias += (m >> shift) & 1u;                 // add LSB to pull ties to even
     m += bias;                                 // can't overflow because "m" is 24 bits only
 
     m >>= shift;
 
     // Post-rounding carry
-    uint32_t carry = m >> (M_BITS + is_normal); // 0 or 1 (if rounded up to a normal, "m" is now "1 << M_BITS")
+    stl::uint32_t carry = m >> (M_BITS + is_normal); // 0 or 1 (if rounded up to a normal, "m" is now "1 << M_BITS")
     m >>= carry & is_normal;
-    e = (e & -is_normal) + (int32_t)carry;
+    e = (e & -is_normal) + (stl::int32_t)carry;
 
     // Combine
     m &= M_MASK; // clear mantissa overflow and the hidden bit
-    uint32_t em = (uint32_t(e) << M_BITS) | m;
+    stl::uint32_t em = (stl::uint32_t(e) << M_BITS) | m;
 
     // Final overflow check
     if constexpr (FORMAT::inf) {
-        uint32_t special = INF | uint32_t(f32 > 0x7F800000); // quiet NAN is OK for DL/ML
-        em = (e >= (int32_t)E_MASK) ? special : em;          // if "f32 == 0x7F800000" (INF), then "e >= E_MASK" too
+        stl::uint32_t special = INF | stl::uint32_t(f32 > 0x7F800000); // quiet NAN is OK for DL/ML
+        em = (e >= (stl::int32_t)E_MASK) ? special : em;          // if "f32 == 0x7F800000" (INF), then "e >= E_MASK" too
     } else
-        em = (e > (int32_t)E_MASK) ? (INF | M_MASK) : em; // if "e == E_MASK" it's "max value" (extended range)
+        em = (e > (stl::int32_t)E_MASK) ? (INF | M_MASK) : em; // if "e == E_MASK" it's "max value" (extended range)
 
     return s | em;
 }
 
 template <typename FORMAT>
-ML_INLINE float FromSmallFloat(uint32_t x) {
-    constexpr int32_t E_BITS = (int32_t)FORMAT::eBits;
-    constexpr int32_t M_BITS = (int32_t)FORMAT::mBits;
-    constexpr int32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
-    constexpr uint32_t E_MASK = (1u << E_BITS) - 1u;
-    constexpr uint32_t M_MASK = (1u << M_BITS) - 1u;
-    constexpr uint32_t M_SHIFT = 23 - M_BITS;
-    constexpr uint32_t S_MASK = 1u << (E_BITS + M_BITS);
-    constexpr uint32_t EM_MASK = (E_MASK << M_BITS) | M_MASK;
+ML_INLINE float FromSmallFloat(stl::uint32_t x) {
+    constexpr stl::int32_t E_BITS = (stl::int32_t)FORMAT::eBits;
+    constexpr stl::int32_t M_BITS = (stl::int32_t)FORMAT::mBits;
+    constexpr stl::int32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
+    constexpr stl::uint32_t E_MASK = (1u << E_BITS) - 1u;
+    constexpr stl::uint32_t M_MASK = (1u << M_BITS) - 1u;
+    constexpr stl::uint32_t M_SHIFT = 23 - M_BITS;
+    constexpr stl::uint32_t S_MASK = 1u << (E_BITS + M_BITS);
+    constexpr stl::uint32_t EM_MASK = (E_MASK << M_BITS) | M_MASK;
 
-    uint32_t e = (x >> M_BITS) & E_MASK;
-    uint32_t m = x & M_MASK;
+    stl::uint32_t e = (x >> M_BITS) & E_MASK;
+    stl::uint32_t m = x & M_MASK;
 
     // Normal / special
-    uint32_t norm_e = e + E_BIAS;
+    stl::uint32_t norm_e = e + E_BIAS;
     if constexpr (FORMAT::inf)
         norm_e = (e == E_MASK) ? 0xFF : norm_e;
 
-    uint32_t res = (norm_e << 23) | (m << M_SHIFT);
+    stl::uint32_t res = (norm_e << 23) | (m << M_SHIFT);
     if constexpr (!FORMAT::inf)
         res = (x & EM_MASK) == EM_MASK ? 0x7FC00000 : res;
 
@@ -147,16 +147,16 @@ ML_INLINE float FromSmallFloat(uint32_t x) {
     if (e == 0) {
 #if defined(_MSC_VER)
     #if defined(ML_ARM)
-        uint32_t lz = _CountLeadingZeros(m);
+        stl::uint32_t lz = _CountLeadingZeros(m);
     #else
-        uint32_t lz = __lzcnt(m);
+        stl::uint32_t lz = __lzcnt(m);
     #endif
 #else
-        uint32_t lz = __builtin_clz(m | 0x1);
+        stl::uint32_t lz = __builtin_clz(m | 0x1);
 #endif
-        uint32_t shift = lz - (31 - M_BITS);
-        uint32_t sub_e = (E_BIAS + 1 - shift) << 23;
-        uint32_t sub_m = (m << (M_SHIFT + shift)) & 0x7FFFFF;
+        stl::uint32_t shift = lz - (31 - M_BITS);
+        stl::uint32_t sub_e = (E_BIAS + 1 - shift) << 23;
+        stl::uint32_t sub_m = (m << (M_SHIFT + shift)) & 0x7FFFFF;
         res = !m ? 0 : (sub_e | sub_m);
     }
 
@@ -170,13 +170,13 @@ ML_INLINE float FromSmallFloat(uint32_t x) {
 // Vector4
 template <typename FORMAT>
 ML_INLINE v4i ToSmallFloat4(v4f x) {
-    constexpr int32_t E_BITS = (int32_t)FORMAT::eBits;
-    constexpr int32_t M_BITS = (int32_t)FORMAT::mBits;
-    constexpr int32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
-    constexpr uint32_t E_MASK = (1u << E_BITS) - 1u;
-    constexpr uint32_t M_MASK = (1u << M_BITS) - 1u;
-    constexpr uint32_t M_SHIFT = 23u - M_BITS;
-    constexpr uint32_t INF = E_MASK << M_BITS;
+    constexpr stl::int32_t E_BITS = (stl::int32_t)FORMAT::eBits;
+    constexpr stl::int32_t M_BITS = (stl::int32_t)FORMAT::mBits;
+    constexpr stl::int32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
+    constexpr stl::uint32_t E_MASK = (1u << E_BITS) - 1u;
+    constexpr stl::uint32_t M_MASK = (1u << M_BITS) - 1u;
+    constexpr stl::uint32_t M_SHIFT = 23u - M_BITS;
+    constexpr stl::uint32_t INF = E_MASK << M_BITS;
 
     const v4i _1 = _mm_set1_epi32(1);
     const v4i _0 = _mm_setzero_si128();
@@ -236,14 +236,14 @@ ML_INLINE v4i ToSmallFloat4(v4f x) {
 
 template <typename FORMAT>
 ML_INLINE v4f FromSmallFloat4(v4i x) {
-    constexpr int32_t E_BITS = (int32_t)FORMAT::eBits;
-    constexpr int32_t M_BITS = (int32_t)FORMAT::mBits;
-    constexpr int32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
-    constexpr uint32_t E_MASK = (1u << E_BITS) - 1u;
-    constexpr uint32_t M_MASK = (1u << M_BITS) - 1u;
-    constexpr uint32_t M_SHIFT = 23 - M_BITS;
-    constexpr uint32_t S_MASK = 1u << (E_BITS + M_BITS);
-    constexpr uint32_t EM_MASK = (E_MASK << M_BITS) | M_MASK;
+    constexpr stl::int32_t E_BITS = (stl::int32_t)FORMAT::eBits;
+    constexpr stl::int32_t M_BITS = (stl::int32_t)FORMAT::mBits;
+    constexpr stl::int32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
+    constexpr stl::uint32_t E_MASK = (1u << E_BITS) - 1u;
+    constexpr stl::uint32_t M_MASK = (1u << M_BITS) - 1u;
+    constexpr stl::uint32_t M_SHIFT = 23 - M_BITS;
+    constexpr stl::uint32_t S_MASK = 1u << (E_BITS + M_BITS);
+    constexpr stl::uint32_t EM_MASK = (E_MASK << M_BITS) | M_MASK;
 
     const v4i _0 = _mm_setzero_si128();
 
@@ -289,7 +289,7 @@ ML_INLINE v4f FromSmallFloat4(v4i x) {
     return _mm_castsi128_ps(res);
 }
 
-ML_INLINE uint32_t v4i_to_u32(v4i v) {
+ML_INLINE stl::uint32_t v4i_to_u32(v4i v) {
     const v4i mask = _mm_setr_epi8(
         0, 4, 8, 12,
         -1, -1, -1, -1,
@@ -298,10 +298,10 @@ ML_INLINE uint32_t v4i_to_u32(v4i v) {
 
     v = _mm_shuffle_epi8(v, mask);
 
-    return (uint32_t)_mm_cvtsi128_si32(v);
+    return (stl::uint32_t)_mm_cvtsi128_si32(v);
 }
 
-ML_INLINE uint64_t v4i_to_u64(v4i v) {
+ML_INLINE stl::uint64_t v4i_to_u64(v4i v) {
     const v4i mask = _mm_setr_epi8(
         0, 1, 4, 5,
         8, 9, 12, 13,
@@ -310,10 +310,10 @@ ML_INLINE uint64_t v4i_to_u64(v4i v) {
 
     v = _mm_shuffle_epi8(v, mask);
 
-    return (uint64_t)_mm_cvtsi128_si64(v);
+    return (stl::uint64_t)_mm_cvtsi128_si64(v);
 }
 
-ML_INLINE v4i u32_to_v4i(uint32_t p) {
+ML_INLINE v4i u32_to_v4i(stl::uint32_t p) {
     v4i v = _mm_cvtsi32_si128(p);
 
     const v4i mask = _mm_setr_epi8(
@@ -325,7 +325,7 @@ ML_INLINE v4i u32_to_v4i(uint32_t p) {
     return _mm_shuffle_epi8(v, mask);
 }
 
-ML_INLINE v4i u64_to_v4i(uint64_t p) {
+ML_INLINE v4i u64_to_v4i(stl::uint64_t p) {
     v4i v = _mm_cvtsi64_si128(p);
 
     const v4i mask = _mm_setr_epi8(
@@ -342,13 +342,13 @@ ML_INLINE v4i u64_to_v4i(uint64_t p) {
 
 template <typename FORMAT>
 ML_INLINE v8i ToSmallFloat8(v8f x) {
-    constexpr uint32_t E_BITS = FORMAT::eBits;
-    constexpr uint32_t M_BITS = FORMAT::mBits;
-    constexpr int32_t E_BIAS = 127 - ((1 << (int32_t(E_BITS) - 1)) - 1);
-    constexpr uint32_t E_MASK = (1u << E_BITS) - 1u;
-    constexpr uint32_t M_MASK = (1u << M_BITS) - 1u;
-    constexpr uint32_t M_SHIFT = 23u - M_BITS;
-    constexpr uint32_t INF = E_MASK << M_BITS;
+    constexpr stl::uint32_t E_BITS = FORMAT::eBits;
+    constexpr stl::uint32_t M_BITS = FORMAT::mBits;
+    constexpr stl::int32_t E_BIAS = 127 - ((1 << (stl::int32_t(E_BITS) - 1)) - 1);
+    constexpr stl::uint32_t E_MASK = (1u << E_BITS) - 1u;
+    constexpr stl::uint32_t M_MASK = (1u << M_BITS) - 1u;
+    constexpr stl::uint32_t M_SHIFT = 23u - M_BITS;
+    constexpr stl::uint32_t INF = E_MASK << M_BITS;
 
     const v8i _1 = _mm256_set1_epi32(1);
     const v8i _0 = _mm256_setzero_si256();
@@ -404,14 +404,14 @@ ML_INLINE v8i ToSmallFloat8(v8f x) {
 
 template <typename FORMAT>
 ML_INLINE v8f FromSmallFloat8(v8i x) {
-    constexpr uint32_t E_BITS = FORMAT::eBits;
-    constexpr uint32_t M_BITS = FORMAT::mBits;
-    constexpr uint32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
-    constexpr uint32_t E_MASK = (1u << E_BITS) - 1u;
-    constexpr uint32_t M_MASK = (1u << M_BITS) - 1u;
-    constexpr uint32_t M_SHIFT = 23 - M_BITS;
-    constexpr uint32_t S_MASK = 1u << (E_BITS + M_BITS);
-    constexpr uint32_t EM_MASK = (E_MASK << M_BITS) | M_MASK;
+    constexpr stl::uint32_t E_BITS = FORMAT::eBits;
+    constexpr stl::uint32_t M_BITS = FORMAT::mBits;
+    constexpr stl::uint32_t E_BIAS = 127 - ((1 << (E_BITS - 1)) - 1);
+    constexpr stl::uint32_t E_MASK = (1u << E_BITS) - 1u;
+    constexpr stl::uint32_t M_MASK = (1u << M_BITS) - 1u;
+    constexpr stl::uint32_t M_SHIFT = 23 - M_BITS;
+    constexpr stl::uint32_t S_MASK = 1u << (E_BITS + M_BITS);
+    constexpr stl::uint32_t EM_MASK = (E_MASK << M_BITS) | M_MASK;
 
     const v8i _0 = _mm256_setzero_si256();
 
@@ -453,7 +453,7 @@ ML_INLINE v8f FromSmallFloat8(v8i x) {
     return _mm256_castsi256_ps(res);
 }
 
-ML_INLINE uint64_t v8i_to_u64(v8i v) {
+ML_INLINE stl::uint64_t v8i_to_u64(v8i v) {
     const v8i mask = _mm256_setr_epi8(
         0, 4, 8, 12, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
         0, 4, 8, 12, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
@@ -461,7 +461,7 @@ ML_INLINE uint64_t v8i_to_u64(v8i v) {
     v = _mm256_shuffle_epi8(v, mask);
     v = _mm256_permutevar8x32_epi32(v, _mm256_setr_epi32(0, 4, 0, 0, 0, 0, 0, 0));
 
-    return (uint64_t)_mm256_extract_epi64(v, 0);
+    return (stl::uint64_t)_mm256_extract_epi64(v, 0);
 }
 
 ML_INLINE v4i v8i_to_u64x2(v8i v) {
@@ -477,7 +477,7 @@ ML_INLINE v4i v8i_to_u64x2(v8i v) {
     return _mm_unpacklo_epi64(lo, hi);
 }
 
-ML_INLINE v8i u64_to_v8i(uint64_t p) {
+ML_INLINE v8i u64_to_v8i(stl::uint64_t p) {
     v8i v = _mm256_set1_epi64x(p);
 
     const v8i mask = _mm256_setr_epi8(
@@ -501,20 +501,20 @@ ML_INLINE v8i u64x2_to_v8i(v4i p) {
 #endif
 
 // HLSL
-ML_INLINE uint32_t f32tof16(float x) {
+ML_INLINE stl::uint32_t f32tof16(float x) {
 #if (ML_INTRINSIC_LEVEL >= ML_INTRINSIC_AVX1 && ML_ALLOW_HW_FP16)
     v4f v = v4f_set(x, 0.0f, 0.0f, 0.0f);
     v4i p = _mm_cvtps_ph(v, _MM_FROUND_TO_NEAREST_INT);
 
-    uint32_t r = _mm_cvtsi128_si32(p);
+    stl::uint32_t r = _mm_cvtsi128_si32(p);
 #else
-    uint32_t r = ToSmallFloat<fp16>(x);
+    stl::uint32_t r = ToSmallFloat<fp16>(x);
 #endif
 
     return r;
 }
 
-ML_INLINE float f16tof32(uint32_t x) {
+ML_INLINE float f16tof32(stl::uint32_t x) {
 #if (ML_INTRINSIC_LEVEL >= ML_INTRINSIC_AVX1 && ML_ALLOW_HW_FP16)
     v4i p = _mm_cvtsi32_si128(x);
     v4f f = _mm_cvtph_ps(p);
@@ -532,7 +532,7 @@ ML_INLINE float f16tof32(uint32_t x) {
 #ifdef ML_NATIVE_FLOAT16_T
 typedef float16_t fp16_storage;
 #else
-typedef uint16_t fp16_storage;
+typedef stl::uint16_t fp16_storage;
 
 struct float16_t {
     fp16_storage x; // TODO: this is only for internal needs, avoid using ".x" in your code, since native "float16_t" on ARM doesn't have it
@@ -554,7 +554,7 @@ struct float16_t {
 #endif
 
 union float16_t2 {
-    uint32_t xy;
+    stl::uint32_t xy;
 
     struct {
         fp16_storage x, y;
@@ -578,10 +578,10 @@ union float16_t2 {
 };
 
 union float16_t4 {
-    uint64_t xyzw;
+    stl::uint64_t xyzw;
 
     struct {
-        uint32_t xy, zw;
+        stl::uint32_t xy, zw;
     };
 
     struct {
@@ -613,11 +613,11 @@ union float16_t8 {
     v4i A_B;
 
     struct {
-        uint64_t A, B;
+        stl::uint64_t A, B;
     };
 
     struct {
-        uint32_t Axy, Azw, Bxy, Bzw;
+        stl::uint32_t Axy, Azw, Bxy, Bzw;
     };
 
     struct {
@@ -655,7 +655,7 @@ union float16_t8 {
 //======================================================================================================================
 
 struct float8_e4m3_t {
-    uint8_t x;
+    stl::uint8_t x;
 
     ML_INLINE float8_e4m3_t() = default;
     ML_INLINE float8_e4m3_t(const float8_e4m3_t&) = default;
@@ -668,10 +668,10 @@ struct float8_e4m3_t {
 };
 
 union float8_e4m3_t2 {
-    uint16_t xy;
+    stl::uint16_t xy;
 
     struct {
-        uint8_t x, y;
+        stl::uint8_t x, y;
     };
 
     ML_INLINE float8_e4m3_t2(const float8_e4m3_t& _x, const float8_e4m3_t& _y)
@@ -688,14 +688,14 @@ union float8_e4m3_t2 {
 };
 
 union float8_e4m3_t4 {
-    uint32_t xyzw;
+    stl::uint32_t xyzw;
 
     struct {
-        uint16_t xy, zw;
+        stl::uint16_t xy, zw;
     };
 
     struct {
-        uint8_t x, y, z, w;
+        stl::uint8_t x, y, z, w;
     };
 
     ML_INLINE float8_e4m3_t4(const float8_e4m3_t& _x, const float8_e4m3_t& _y, const float8_e4m3_t& _z, const float8_e4m3_t& _w)
@@ -716,18 +716,18 @@ union float8_e4m3_t4 {
 };
 
 union float8_e4m3_t8 {
-    uint64_t A_B;
+    stl::uint64_t A_B;
 
     struct {
-        uint32_t A, B;
+        stl::uint32_t A, B;
     };
 
     struct {
-        uint16_t Axy, Azw, Bxy, Bzw;
+        stl::uint16_t Axy, Azw, Bxy, Bzw;
     };
 
     struct {
-        uint8_t Ax, Ay, Az, Aw, Bx, By, Bz, Bw;
+        stl::uint8_t Ax, Ay, Az, Aw, Bx, By, Bz, Bw;
     };
 
     ML_INLINE float8_e4m3_t8(const float8_e4m3_t& _Ax, const float8_e4m3_t& _Ay, const float8_e4m3_t& _Az, const float8_e4m3_t& _Aw,
@@ -757,7 +757,7 @@ union float8_e4m3_t8 {
 //======================================================================================================================
 
 struct float8_e5m2_t {
-    uint8_t x;
+    stl::uint8_t x;
 
     ML_INLINE float8_e5m2_t() = default;
     ML_INLINE float8_e5m2_t(const float8_e5m2_t&) = default;
@@ -770,10 +770,10 @@ struct float8_e5m2_t {
 };
 
 union float8_e5m2_t2 {
-    uint16_t xy;
+    stl::uint16_t xy;
 
     struct {
-        uint8_t x, y;
+        stl::uint8_t x, y;
     };
 
     ML_INLINE float8_e5m2_t2(const float8_e5m2_t& _x, const float8_e5m2_t& _y)
@@ -790,14 +790,14 @@ union float8_e5m2_t2 {
 };
 
 union float8_e5m2_t4 {
-    uint32_t xyzw;
+    stl::uint32_t xyzw;
 
     struct {
-        uint16_t xy, zw;
+        stl::uint16_t xy, zw;
     };
 
     struct {
-        uint8_t x, y, z, w;
+        stl::uint8_t x, y, z, w;
     };
 
     ML_INLINE float8_e5m2_t4(const float8_e5m2_t& _x, const float8_e5m2_t& _y, const float8_e5m2_t& _z, const float8_e5m2_t& _w)
@@ -818,18 +818,18 @@ union float8_e5m2_t4 {
 };
 
 union float8_e5m2_t8 {
-    uint64_t A_B;
+    stl::uint64_t A_B;
 
     struct {
-        uint32_t A, B;
+        stl::uint32_t A, B;
     };
 
     struct {
-        uint16_t Axy, Azw, Bxy, Bzw;
+        stl::uint16_t Axy, Azw, Bxy, Bzw;
     };
 
     struct {
-        uint8_t Ax, Ay, Az, Aw, Bx, By, Bz, Bw;
+        stl::uint8_t Ax, Ay, Az, Aw, Bx, By, Bz, Bw;
     };
 
     ML_INLINE float8_e5m2_t8(const float8_e5m2_t& _Ax, const float8_e5m2_t& _Ay, const float8_e5m2_t& _Az, const float8_e5m2_t& _Aw,

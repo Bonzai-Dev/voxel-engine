@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace Engine {
+namespace Engine::stl {
   using std::all_of;
   using std::any_of;
   using std::find_if;

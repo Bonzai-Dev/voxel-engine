@@ -1,7 +1,7 @@
 #pragma once
-#include <cstdint>
-#include <string>
-#include <engine/core/shared_pointer.hpp>
+#include <../../../../stl/include/engine/stl/cstdint.hpp>
+#include <engine/core/string.hpp>
+#include <../../../../stl/include/engine/stl/memory.hpp>
 #include <engine/application/platform_window.hpp>
 #include "NRIDescs.h"
 
@@ -14,13 +14,13 @@ namespace Engine::Application {
 
       SharedPtr<PlatformWindow> getNativeWindow() const;
 
-      const std::string &getTitle() const { return title; }
+      const stl::string &getTitle() const { return title; }
 
-      uint32_t getInitialWidth() const;
-      uint32_t getInitialHeight() const;
+      stl::uint32_t getInitialWidth() const;
+      stl::uint32_t getInitialHeight() const;
 
-      uint32_t getWidth() const;
-      uint32_t getHeight() const;
+      stl::uint32_t getWidth() const;
+      stl::uint32_t getHeight() const;
 
       bool isFullscreen() const { return fullscreen; }
       bool isResizable() const { return resizable; }
@@ -37,7 +37,7 @@ namespace Engine::Application {
       void minimize() const;
       void maximize() const;
 
-      void resize(uint32_t width, uint32_t height) const;
+      void resize(stl::uint32_t width, stl::uint32_t height) const;
 
       /* Request that the size and position of a minimized or maximized window be restored */
       void restore() const;
@@ -45,10 +45,10 @@ namespace Engine::Application {
     private:
       SharedPtr<PlatformWindow> nativeWindow;
 
-      std::string title;
+      stl::string title;
 
-      const uint32_t initialWidth;
-      const uint32_t initialHeight;
+      const stl::uint32_t initialWidth;
+      const stl::uint32_t initialHeight;
 
       bool fullscreen;
       bool resizable;

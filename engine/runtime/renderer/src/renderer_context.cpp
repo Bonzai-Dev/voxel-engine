@@ -1,6 +1,8 @@
 #include <stdexcept>
 #include <string>
-#include <vector>
+#include <../../stl/include/engine/stl/cstddef.hpp>
+#include <../../stl/include/engine/stl/cstdint.hpp>
+#include <../../stl/include/engine/stl/vector.hpp>
 #include <engine/renderer/renderer_context.hpp>
 #include <Extensions/NRISwapChain.h>
 #include <Extensions/NRIDeviceCreation.h>
@@ -28,10 +30,10 @@ namespace Engine::Renderer {
     // SlangGlobalSessionDesc desc = {};
     // slang::createGlobalSession(&desc, slangGlobalSession.writeRef());
 
-    uint32_t adapterCount = 0;
+    stl::uint32_t adapterCount = 0;
     checkNri(nri::nriEnumerateAdapters(nullptr, adapterCount));
 
-    std::vector<nri::AdapterDesc> adapters(adapterCount);
+    stl::vector<nri::AdapterDesc> adapters(adapterCount);
     checkNri(nri::nriEnumerateAdapters(adapters.data(), adapterCount));
 
     const nri::AdapterDesc *selectedAdapter = nullptr;
@@ -56,10 +58,10 @@ namespace Engine::Renderer {
     checkNri(nri::nriCreateDevice(deviceDesc, renderingDevice));
 
     try {
-      const auto loadInterface = [this](const char *name, size_t size, void *interface) {
+      const auto loadInterface = [this](const char *name, stl::size_t size, void *interface) {
         checkNri(nri::nriGetInterface(*renderingDevice, name, size, interface));
       };
-      const auto loadOptionalInterface = [this](const char *name, size_t size, void *interface) {
+      const auto loadOptionalInterface = [this](const char *name, stl::size_t size, void *interface) {
         const nri::Result result = nri::nriGetInterface(*renderingDevice, name, size, interface);
         if (result != nri::Result::UNSUPPORTED)
           checkNri(result);

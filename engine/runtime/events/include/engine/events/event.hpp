@@ -3,12 +3,12 @@
 //
 
 #pragma once
-#include <cstdint>
 #include <functional>
 #include <map>
 #include <queue>
 #include <typeindex>
-#include <vector>
+#include <../../../../stl/include/engine/stl/cstdint.hpp>
+#include <../../../../stl/include/engine/stl/vector.hpp>
 
 namespace Engine::Events {
   enum class EventType {
@@ -43,12 +43,12 @@ namespace Engine::Events {
 
       const EventType type;
       bool handled = false;
-      std::uint64_t time = 0;
+      stl::uint64_t time = 0;
       const char *name = "Event";
   };
 
   class EventDispatcher {
-    using ListenerHandle = std::uint64_t;
+    using ListenerHandle = stl::uint64_t;
     using Listeners = std::map<ListenerHandle, std::function<void(const void *)> >;
 
     public:
@@ -63,7 +63,7 @@ namespace Engine::Events {
       ~EventDispatcher() = default;
 
       template<typename T>
-      static uint64_t listen(const std::function<void(const T &)> &listener) {
+      static stl::uint64_t listen(const std::function<void(const T &)> &listener) {
         auto &eventListeners = listeners[std::type_index(typeid(T))];
         const auto listenerHandle = ListenerHandle{listenerCount++};
 
@@ -81,7 +81,7 @@ namespace Engine::Events {
         });
       }
 
-      static void removeListener(const uint64_t handle) {
+      static void removeListener(const stl::uint64_t handle) {
         for (auto &listeners: listeners) {
           listeners.second.erase(handle);
         }
@@ -106,7 +106,7 @@ namespace Engine::Events {
         const auto &[msgType, listeners] = *listenersIter;
 
         // Cache handles to avoid iterator invalidation. This way listeners can safely remove themselves.
-        std::vector<ListenerHandle> handles;
+        stl::vector<ListenerHandle> handles;
         handles.reserve(listeners.size());
         for (auto &[handle, listener]: listeners) {
           handles.push_back(handle);
@@ -125,6 +125,6 @@ namespace Engine::Events {
       static inline std::map<std::type_index, Listeners> listeners;
       static inline std::queue<std::function<void(EventDispatcher&)>> queuedDispatches;
 
-      static inline uint64_t listenerCount;
+      static inline stl::uint64_t listenerCount;
   };
 }

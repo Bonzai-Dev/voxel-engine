@@ -9,8 +9,8 @@ namespace Engine::Renderer {
 
   void UIRenderer::render(
     const SharedPtr<Application::GraphicsWindow> &window,
-    std::uint32_t width,
-    std::uint32_t height
+    stl::uint32_t width,
+    stl::uint32_t height
   ) {
     // sceneRenderer->render(window, width, height);
   }

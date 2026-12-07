@@ -1,42 +1,30 @@
 #pragma once
 #include <type_traits>
-#include <string_view>
-#include "assert.hpp"
-#include "platform.hpp"
-#include "string_view.hpp"
+#include <../../../../stl/include/engine/stl/array.hpp>
+#include <../../../../stl/include/engine/stl/string_view.hpp>
+#include "../../../../core/include/engine/core/assert.hpp"
+#include "../../../../core/include/engine/core/platform.hpp"
 
-// Mostly based of http://www.boost.org/libs/type_traits
-
-namespace Engine::detail {
-  template <class T>
-  struct removeRValueRef {
-    typedef T type;
-  };
-
-  template <class T>
-  struct removeRValueRef<T&&> {
-    typedef T type;
-  };
-
-  template <std::size_t... indexSequence>
-  consteval auto substringToArray(std::string_view str, std::index_sequence<indexSequence...>) {
-    return std::array{str[indexSequence]..., '\n'};
+namespace Engine::stl::detail {
+  template <size_t... indexSequence>
+  consteval auto substringToArray(string_view str, std::index_sequence<indexSequence...>) {
+    return array{str[indexSequence]..., '\n'};
   }
 
   template <typename T>
-  consteval auto normalizeTypeString() noexcept {
+  consteval auto normalizeType() noexcept {
 #if defined(ENGINE_COMPILER_CLANG)
-    constexpr auto prefix = std::string_view{"[T = "};
-    constexpr auto suffix = std::string_view{"]"};
-    constexpr auto function = std::string_view{__PRETTY_FUNCTION__};
+    constexpr auto prefix = string_view{"[T = "};
+    constexpr auto suffix = string_view{"]"};
+    constexpr auto function = string_view{__PRETTY_FUNCTION__};
 #elif defined(ENGINE_COMPILER_GCC)
-    constexpr auto prefix = std::string_view{"with T = "};
-    constexpr auto suffix = std::string_view{"]"};
-    constexpr auto function = std::string_view{__PRETTY_FUNCTION__};
+    constexpr auto prefix = string_view{"with T = "};
+    constexpr auto suffix = string_view{"]"};
+    constexpr auto function = string_view{__PRETTY_FUNCTION__};
 #elif defined(ENGINE_COMPILER_MSVC)
-    constexpr auto prefix = std::string_view{"type_name_array<"};
-    constexpr auto suffix = std::string_view{">(void)"};
-    constexpr auto function = std::string_view{__FUNCSIG__};
+    constexpr auto prefix = string_view{"type_name_array<"};
+    constexpr auto suffix = string_view{">(void)"};
+    constexpr auto function = string_view{__FUNCSIG__};
 #else
 #error Unsupported compiler
 #endif
@@ -52,12 +40,12 @@ namespace Engine::detail {
 
   template <typename T>
   struct typeNameHolder {
-    static inline constexpr auto value = normalizeTypeString<T>();
+    static inline constexpr auto value = normalizeType<T>();
   };
 }
 
 /* clang-format off */
-namespace Engine {
+namespace Engine::stl {
   using std::bool_constant;
   using std::common_type_t;
   using std::conditional_t;
@@ -112,32 +100,21 @@ namespace Engine {
   using std::type_identity;
   using std::underlying_type_t;
 
-  template <class T>
-  struct removeCV { typedef T type; };
+}
 
-  template <class T>
-  struct removeCV<T const> { typedef T type; };
-
-  template <class T>
-  struct removeCV<T volatile> { typedef T type; };
-
-  template <class T>
-  struct removeCV<T const volatile> { typedef T type; };
-
-  template <class T>
-  struct removeRef { typedef typename detail::removeRValueRef<T>::type type; };
-
-  template <class T>
-  struct removeRef<T&> { typedef T type; };
-
+namespace Engine {
   template <typename T>
-  ENGINE_FORCE_INLINE consteval StringView getTypeName() {
-    using noReference = removeRef<T>::type;
-    using noCV = removeCV<noReference>::type;
+  ENGINE_FORCE_INLINE consteval stl::string_view get_type_name() {
+    using noReference = stl::remove_reference_t<T>;
+    using noCV = stl::remove_cvref_t<noReference>;
 
-    constexpr auto &value = detail::typeNameHolder<noCV>::value;
-    return StringView{value.data(), value.size()};
+    constexpr auto &value = stl::detail::typeNameHolder<noCV>::value;
+    return stl::string_view{value.data(), value.size()};
   }
+}
+
+namespace entt {
+  namespace stl = Engine::stl;
 }
 
 /* clang-format on */

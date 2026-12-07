@@ -1,8 +1,8 @@
 #pragma once
 #include <filesystem>
-#include <../../../../stl/include/engine/stl/cstdint.hpp>
-#include <../../../../stl/include/engine/stl/vector.hpp>
-#include "../../../../stl/include/engine/stl/cstddef.hpp"
+#include <engine/stl/cstdint.hpp>
+#include <engine/stl/vector.hpp>
+#include "engine/stl/cstddef.hpp"
 
 namespace Engine::stl {
   namespace filesystem = std::filesystem;

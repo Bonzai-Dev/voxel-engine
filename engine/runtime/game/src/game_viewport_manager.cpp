@@ -2,7 +2,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <../../stl/include/engine/stl/array.hpp>
-#include <engine/core/cstddef.hpp>
+#include <engine/stl/cstddef.hpp>
 #include <../../stl/include/engine/stl/cstdint.hpp>
 #include <../../stl/include/engine/stl/vector.hpp>
 #include <SDL3/SDL.h>
@@ -103,7 +103,7 @@ namespace Engine::Game {
     stl::uint32_t height = 0;
   };
 
-  GameViewportManager::GameViewportManager(const SharedPtr<Renderer::RendererContext> &rendererContext):
+  GameViewportManager::GameViewportManager(const stl::intrusive_shared_ptr<Renderer::RendererContext> &rendererContext):
     graphicsQueue(nullptr),
     frameFence(nullptr),
     rendererContext(rendererContext) {
@@ -238,7 +238,7 @@ namespace Engine::Game {
   }
 
   // Renders to render target
-  void GameViewportManager::render(const SharedPtr<Application::GraphicsWindow> &window) const {
+  void GameViewportManager::render(const stl::intrusive_shared_ptr<Application::GraphicsWindow> &window) const {
     if (!swapChains.contains(&window))
       return;
 
@@ -384,7 +384,7 @@ namespace Engine::Game {
     frameCount = nextFrameCount;
   }
 
-  void GameViewportManager::createViewport(const SharedPtr<Application::GraphicsWindow> &window) const {
+  void GameViewportManager::createViewport(const stl::intrusive_shared_ptr<Application::GraphicsWindow> &window) const {
     if (swapChains.contains(&window))
       return;
 

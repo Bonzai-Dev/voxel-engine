@@ -1154,27 +1154,27 @@ public:
 
     // Columns and rows
 
-    float4& Col(stl::uint32_t column) {
+    float4& Col(uint32_t column) {
         ML_Assert(column < COORD_4D);
 
         return ca[column];
     }
 
-    const float4& Col(stl::uint32_t column) const {
+    const float4& Col(uint32_t column) const {
         ML_Assert(column < COORD_4D);
 
         return ca[column];
     }
 
-    float4& operator[](stl::uint32_t column) {
+    float4& operator[](uint32_t column) {
         return Col(column);
     }
 
-    const float4& operator[](stl::uint32_t column) const {
+    const float4& operator[](uint32_t column) const {
         return Col(column);
     }
 
-    ML_INLINE float4 Row(stl::uint32_t row) const {
+    ML_INLINE float4 Row(uint32_t row) const {
         ML_Assert(row < COORD_4D);
 
         return float4(a[row], a[COORD_4D + row], a[COORD_4D * 2 + row], a[COORD_4D * 3 + row]);
@@ -1251,7 +1251,7 @@ public:
         ca[2] = _mm_mul_ps(ca[2], scale.xmm);
     }
 
-    ML_INLINE void WorldToView(stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void WorldToView(uint32_t uiProjFlags = 0) {
         /*
         float4x4 rot;
         rot.SetupByRotationX(c_fHalfPi);
@@ -1267,7 +1267,7 @@ public:
         Transpose3x4();
     }
 
-    ML_INLINE void ViewToWorld(stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void ViewToWorld(uint32_t uiProjFlags = 0) {
         Transpose3x4();
 
         if ((uiProjFlags & PROJ_LEFT_HANDED) == 0)
@@ -1665,7 +1665,7 @@ public:
         ca[3] = c_v4f_0001;
     }
 
-    ML_INLINE void SetupByOrthoProjection(float left, float right, float bottom, float top, float zNear, float zFar, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByOrthoProjection(float left, float right, float bottom, float top, float zNear, float zFar, uint32_t uiProjFlags = 0) {
         ML_Assert(left < right);
         ML_Assert(bottom < top);
 
@@ -1702,7 +1702,7 @@ public:
             ca[2] = v4f_negate(ca[2]);
     }
 
-    ML_INLINE void SetupByFrustum(float left, float right, float bottom, float top, float zNear, float zFar, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByFrustum(float left, float right, float bottom, float top, float zNear, float zFar, uint32_t uiProjFlags = 0) {
         ML_Assert(left < right);
         ML_Assert(bottom < top);
 
@@ -1739,7 +1739,7 @@ public:
             ca[2] = v4f_negate(ca[2]);
     }
 
-    ML_INLINE void SetupByFrustumInf(float left, float right, float bottom, float top, float zNear, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByFrustumInf(float left, float right, float bottom, float top, float zNear, uint32_t uiProjFlags = 0) {
         ML_Assert(left < right);
         ML_Assert(bottom < top);
 
@@ -1775,35 +1775,35 @@ public:
             ca[2] = v4f_negate(ca[2]);
     }
 
-    ML_INLINE void SetupByHalfFovy(float halfFovy, float aspect, float zNear, float zFar, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByHalfFovy(float halfFovy, float aspect, float zNear, float zFar, uint32_t uiProjFlags = 0) {
         float ymax = zNear * tan(halfFovy);
         float xmax = ymax * aspect;
 
         SetupByFrustum(-xmax, xmax, -ymax, ymax, zNear, zFar, uiProjFlags);
     }
 
-    ML_INLINE void SetupByHalfFovyInf(float halfFovy, float aspect, float zNear, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByHalfFovyInf(float halfFovy, float aspect, float zNear, uint32_t uiProjFlags = 0) {
         float ymax = zNear * tan(halfFovy);
         float xmax = ymax * aspect;
 
         SetupByFrustumInf(-xmax, xmax, -ymax, ymax, zNear, uiProjFlags);
     }
 
-    ML_INLINE void SetupByHalfFovx(float halfFovx, float aspect, float zNear, float zFar, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByHalfFovx(float halfFovx, float aspect, float zNear, float zFar, uint32_t uiProjFlags = 0) {
         float xmax = zNear * tan(halfFovx);
         float ymax = xmax / aspect;
 
         SetupByFrustum(-xmax, xmax, -ymax, ymax, zNear, zFar, uiProjFlags);
     }
 
-    ML_INLINE void SetupByHalfFovxInf(float halfFovx, float aspect, float zNear, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByHalfFovxInf(float halfFovx, float aspect, float zNear, uint32_t uiProjFlags = 0) {
         float xmax = zNear * tan(halfFovx);
         float ymax = xmax / aspect;
 
         SetupByFrustumInf(-xmax, xmax, -ymax, ymax, zNear, uiProjFlags);
     }
 
-    ML_INLINE void SetupByAngles(float angleMinx, float angleMaxx, float angleMiny, float angleMaxy, float zNear, float zFar, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByAngles(float angleMinx, float angleMaxx, float angleMiny, float angleMaxy, float zNear, float zFar, uint32_t uiProjFlags = 0) {
         float xmin = tan(angleMinx) * zNear;
         float xmax = tan(angleMaxx) * zNear;
         float ymin = tan(angleMiny) * zNear;
@@ -1812,7 +1812,7 @@ public:
         SetupByFrustum(xmin, xmax, ymin, ymax, zNear, zFar, uiProjFlags);
     }
 
-    ML_INLINE void SetupByAnglesInf(float angleMinx, float angleMaxx, float angleMiny, float angleMaxy, float zNear, stl::uint32_t uiProjFlags = 0) {
+    ML_INLINE void SetupByAnglesInf(float angleMinx, float angleMaxx, float angleMiny, float angleMaxy, float zNear, uint32_t uiProjFlags = 0) {
         float xmin = tan(angleMinx) * zNear;
         float xmax = tan(angleMaxx) * zNear;
         float ymin = tan(angleMiny) * zNear;
@@ -1821,7 +1821,7 @@ public:
         SetupByFrustumInf(xmin, xmax, ymin, ymax, zNear, uiProjFlags);
     }
 
-    ML_INLINE void SubsampleProjection(float dx, float dy, stl::uint32_t viewportWidth, stl::uint32_t viewportHeight) {
+    ML_INLINE void SubsampleProjection(float dx, float dy, uint32_t viewportWidth, uint32_t viewportHeight) {
         // NOTE: dx/dy in range [-1; 1]
 
         a02 += dx / float(viewportWidth);
@@ -2032,9 +2032,9 @@ public:
         return true;
     }
 
-    ML_INLINE stl::uint32_t GetIntersectionBits(const cBoxf& b) const {
+    ML_INLINE uint32_t GetIntersectionBits(const cBoxf& b) const {
         v4f r = _mm_cmpge_ps(b.vMin.xmm, vMin.xmm);
-        stl::uint32_t bits = (_mm_movemask_ps(r) & ML_Mask(1, 1, 1, 0));
+        uint32_t bits = (_mm_movemask_ps(r) & ML_Mask(1, 1, 1, 0));
 
         r = _mm_cmple_ps(b.vMax.xmm, vMax.xmm);
         bits |= (_mm_movemask_ps(r) & ML_Mask(1, 1, 1, 0)) << 3;
@@ -2042,7 +2042,7 @@ public:
         return bits;
     }
 
-    ML_INLINE stl::uint32_t IsContain(const float3& p, stl::uint32_t bits) const {
+    ML_INLINE uint32_t IsContain(const float3& p, uint32_t bits) const {
         v4f r = _mm_cmpge_ps(p.xmm, vMin.xmm);
         bits |= (_mm_movemask_ps(r) & ML_Mask(1, 1, 1, 0));
 

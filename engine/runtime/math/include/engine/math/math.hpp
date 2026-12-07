@@ -4,7 +4,7 @@
 IMPORTANT:
 - intrinsic related headers must not be included *AFTER* ML inclusion
 - "ML_NAMESPACE" macro can be defined to wrap the entire ML into "ml" namespace
-- sizeof(3-component stl::vector) == sizeof(4-component stl::vector) because of SSE
+- sizeof(3-component vector) == sizeof(4-component vector) because of SSE
 */
 
 #pragma once
@@ -141,7 +141,6 @@ IMPORTANT:
 // Headers
 
 #include <cmath> // overloaded floor, round, ceil, fmod, sin, cos, tan, asin, acos, atan, atan2, sqrt, pow, log, log2, exp, exp2
-
 #include <cstdint>
 #include <cstdlib> // overloaded abs
 
@@ -206,7 +205,7 @@ IMPORTANT:
 
 template <class T>
 ML_INLINE T ML_ModifyProjZ(bool isReversed, T c2, T c3) {
-  return isReversed ? -c2 : c2;
+    return isReversed ? -c2 : c2;
 }
 
 #else // Depth range [0; 1], origin "upper left"
@@ -216,7 +215,7 @@ ML_INLINE T ML_ModifyProjZ(bool isReversed, T c2, T c3) {
 
 template <class T>
 ML_INLINE T ML_ModifyProjZ(bool isReversed, T c2, T c3) {
-  return T(0.5) * ((isReversed ? -c2 : c2) + c3);
+    return T(0.5) * ((isReversed ? -c2 : c2) + c3);
 }
 
 #endif
@@ -237,7 +236,7 @@ ML_INLINE T ML_ModifyProjZ(bool isReversed, T c2, T c3) {
 
 /*
 - add some missing HLSL-compatible math functionality
-- find a way to improve emulation of intrinsics currently using "for (stl::size_t i = 0;"
+- find a way to improve emulation of intrinsics currently using "for (size_t i = 0;"
 - minimize "#ifndef __cplusplus" usage in "ml.hlsli"
 - GCC doesn't support "members with constructors in anonymous aggregates"
 - search for TODO
@@ -251,51 +250,51 @@ ML_INLINE T ML_ModifyProjZ(bool isReversed, T c2, T c3) {
 namespace Engine::Math {
 #endif
 
-  //======================================================================================================================
-  // Forward declarations
-  //======================================================================================================================
+//======================================================================================================================
+// Forward declarations
+//======================================================================================================================
 
-  struct bool2;
-  struct bool3;
-  struct bool4;
+struct bool2;
+struct bool3;
+struct bool4;
 
-  union int2;
-  union int3;
-  union int4;
+union int2;
+union int3;
+union int4;
 
-  typedef stl::uint32_t uint;
-  union uint2;
-  union uint3;
-  union uint4;
+typedef uint32_t uint;
+union uint2;
+union uint3;
+union uint4;
 
-  union float2;
-  union float3;
-  union float4;
-  union Quatf;
-  union float4x4;
+union float2;
+union float3;
+union float4;
+union Quatf;
+union float4x4;
 
-  union double2;
-  union double3;
-  union double4;
-  union Quatd;
-  union double4x4;
+union double2;
+union double3;
+union double4;
+union Quatd;
+union double4x4;
 
-  //======================================================================================================================
-  // Enums
-  //======================================================================================================================
+//======================================================================================================================
+// Enums
+//======================================================================================================================
 
-  enum eStyle : stl::uint8_t {
+enum eStyle : uint8_t {
     STYLE_D3D,
     STYLE_OGL,
-  };
+};
 
-  enum eClip : stl::uint8_t {
+enum eClip : uint8_t {
     CLIP_OUT,
     CLIP_IN,
     CLIP_PARTIAL,
-  };
+};
 
-  enum eCoordinate : stl::uint32_t {
+enum eCoordinate : uint32_t {
     COORD_X = 0,
     COORD_Y,
     COORD_Z,
@@ -304,9 +303,9 @@ namespace Engine::Math {
     COORD_2D = 2,
     COORD_3D,
     COORD_4D,
-  };
+};
 
-  enum ePlaneType : stl::uint32_t {
+enum ePlaneType : uint32_t {
     PLANE_LEFT,
     PLANE_RIGHT,
     PLANE_BOTTOM,
@@ -329,9 +328,9 @@ namespace Engine::Math {
     PLANE_MASK_LRBT = PLANE_MASK_L | PLANE_MASK_R | PLANE_MASK_B | PLANE_MASK_T,
     PLANE_MASK_NF = PLANE_MASK_N | PLANE_MASK_F,
     PLANE_MASK_LRBTNF = PLANE_MASK_LRBT | PLANE_MASK_NF,
-  };
+};
 
-  enum eProjectionData {
+enum eProjectionData {
     PROJ_ZNEAR,
     PROJ_ZFAR,
     PROJ_ASPECT,
@@ -349,154 +348,154 @@ namespace Engine::Math {
     PROJ_ANGLEMAXY,
 
     PROJ_NUM,
-  };
+};
 
-  enum eProjectionFlag {
+enum eProjectionFlag {
     PROJ_ORTHO = 0x00000001,
     PROJ_REVERSED_Z = 0x00000002,
     PROJ_LEFT_HANDED = 0x00000004,
-  };
+};
 
-  template <class T>
-  ML_INLINE void Swap(T &x, T &y) {
+template <class T>
+ML_INLINE void Swap(T& x, T& y) {
     T t = x;
     x = y;
     y = t;
-  }
+}
 
-  //======================================================================================================================
-  // Intrinsic emulation
-  //======================================================================================================================
+//======================================================================================================================
+// Intrinsic emulation
+//======================================================================================================================
 
 #include "Guts/emulation.h"
 
-  //======================================================================================================================
-  // Math
-  //======================================================================================================================
+//======================================================================================================================
+// Math
+//======================================================================================================================
 
 #include "Guts/math.h"
 
-  //======================================================================================================================
-  // Floating point tricks
-  //======================================================================================================================
+//======================================================================================================================
+// Floating point tricks
+//======================================================================================================================
 
-  union uFloat {
+union uFloat {
     float f;
-    stl::uint32_t i;
+    uint32_t i;
 
     ML_INLINE uFloat()
-      : i(0) {
+        : i(0) {
     }
 
     ML_INLINE uFloat(float x)
-      : f(x) {
+        : f(x) {
     }
 
-    ML_INLINE uFloat(stl::uint32_t x)
-      : i(x) {
+    ML_INLINE uFloat(uint32_t x)
+        : i(x) {
     }
 
     ML_INLINE void abs() {
-      i &= ~(1 << 31);
+        i &= ~(1 << 31);
     }
 
     ML_INLINE bool IsNegative() const {
-      return (i >> 31) != 0;
+        return (i >> 31) != 0;
     }
 
-    ML_INLINE stl::uint32_t Mantissa() const {
-      return i & ((1 << 23) - 1);
+    ML_INLINE uint32_t Mantissa() const {
+        return i & ((1 << 23) - 1);
     }
 
-    ML_INLINE stl::uint32_t Exponent() const {
-      return (i >> 23) & 255;
+    ML_INLINE uint32_t Exponent() const {
+        return (i >> 23) & 255;
     }
 
     ML_INLINE bool IsInf() const {
-      return Exponent() == 255 && Mantissa() == 0;
+        return Exponent() == 255 && Mantissa() == 0;
     }
 
     ML_INLINE bool IsNan() const {
-      return Exponent() == 255 && Mantissa() != 0;
+        return Exponent() == 255 && Mantissa() != 0;
     }
 
     static ML_INLINE float PrecisionGreater(float x) {
-      uFloat y(x);
-      y.i++;
+        uFloat y(x);
+        y.i++;
 
-      return y.f - x;
+        return y.f - x;
     }
 
     static ML_INLINE float PrecisionLess(float x) {
-      uFloat y(x);
-      y.i--;
+        uFloat y(x);
+        y.i--;
 
-      return y.f - x;
+        return y.f - x;
     }
-  };
+};
 
-  union uDouble {
+union uDouble {
     double f;
-    stl::uint64_t i;
+    uint64_t i;
 
     ML_INLINE uDouble()
-      : i(0) {
+        : i(0) {
     }
 
     ML_INLINE uDouble(double x)
-      : f(x) {
+        : f(x) {
     }
 
-    ML_INLINE uDouble(stl::uint64_t x)
-      : i(x) {
+    ML_INLINE uDouble(uint64_t x)
+        : i(x) {
     }
 
     ML_INLINE bool IsNegative() const {
-      return (i >> 63) != 0;
+        return (i >> 63) != 0;
     }
 
     ML_INLINE void abs() {
-      i &= ~(1ULL << 63);
+        i &= ~(1ULL << 63);
     }
 
-    ML_INLINE stl::uint64_t Mantissa() const {
-      return i & ((1ULL << 52) - 1);
+    ML_INLINE uint64_t Mantissa() const {
+        return i & ((1ULL << 52) - 1);
     }
 
-    ML_INLINE stl::uint64_t Exponent() const {
-      return (i >> 52) & 2047;
+    ML_INLINE uint64_t Exponent() const {
+        return (i >> 52) & 2047;
     }
 
     ML_INLINE bool IsInf() const {
-      return Exponent() == 2047 && Mantissa() == 0;
+        return Exponent() == 2047 && Mantissa() == 0;
     }
 
     ML_INLINE bool IsNan() const {
-      return Exponent() == 2047 && Mantissa() != 0;
+        return Exponent() == 2047 && Mantissa() != 0;
     }
 
     static ML_INLINE double PrecisionGreater(double x) {
-      uDouble y(x);
-      y.i++;
+        uDouble y(x);
+        y.i++;
 
-      return y.f - x;
+        return y.f - x;
     }
 
     static ML_INLINE double PrecisionLess(double x) {
-      uDouble y(x);
-      y.i--;
+        uDouble y(x);
+        y.i--;
 
-      return y.f - x;
+        return y.f - x;
     }
-  };
+};
 
-  //======================================================================================================================
-  // Data types
-  //======================================================================================================================
+//======================================================================================================================
+// Data types
+//======================================================================================================================
 
 #define ML_COMPARE_UNOPT(B, C, op) \
     ML_INLINE B operator op(const C& v) const { \
-        stl::int32_t mask = x op v.x ? 0x1 : 0; \
+        int32_t mask = x op v.x ? 0x1 : 0; \
         mask |= y op v.y ? 0x2 : 0; \
         return B(mask); \
     }
@@ -542,23 +541,23 @@ namespace Engine::Math {
         reg = f(reg, broadcast(c)); \
     }
 
-  // Vector swizzling
+// Vector swizzling
 #include "Guts/swizzle.h"
 
-  // Boolean (1 bit emulation)
+// Boolean (1 bit emulation)
 #include "Guts/bool1.h"
 
-  // Integer
+// Integer
 #include "Guts/i32.h"
 #include "Guts/u32.h"
 
-  // Float
+// Float
 #include "Guts/fsmall.h"
 
 #include "Guts/f32.h"
 #include "Guts/f64.h"
 
-  // Conversion
+// Conversion
 #include "Guts/conversion.h"
 
 #undef ML_COMPARE_UNOPT
@@ -575,127 +574,127 @@ namespace Engine::Math {
 #undef ML_Z
 #undef ML_W
 
-  //======================================================================================================================
-  // Misc
-  //======================================================================================================================
+//======================================================================================================================
+// Misc
+//======================================================================================================================
 
-  template <class T>
-  ML_INLINE T CurveSmooth(const T &x) {
+template <class T>
+ML_INLINE T CurveSmooth(const T& x) {
     return x * x * (3.0 - 2.0 * x);
-  }
+}
 
-  template <class T>
-  ML_INLINE T CurveSin(const T &x) {
+template <class T>
+ML_INLINE T CurveSin(const T& x) {
     return x * (1.0 - x * x / 3.0);
-  }
+}
 
-  template <class T>
-  ML_INLINE T WaveTriangle(const T &x) {
+template <class T>
+ML_INLINE T WaveTriangle(const T& x) {
     return abs(frac(x + T(0.5)) * T(2.0) - T(1.0));
-  }
+}
 
-  template <class T>
-  ML_INLINE T WaveTriangleSmooth(const T &x) {
+template <class T>
+ML_INLINE T WaveTriangleSmooth(const T& x) {
     return CurveSmooth(WaveTriangle(x));
-  }
+}
 
-  // Round toward positive infinity to the closest float >= dValue.
-  ML_INLINE float DoubleToGequal(double dValue) {
+// Round toward positive infinity to the closest float >= dValue.
+ML_INLINE float DoubleToGequal(double dValue) {
     float fValue = (float)dValue;
     return fValue < dValue ? nextafterf(fValue, HUGE_VALF) : fValue;
-  }
+}
 
-  // Round toward negative infinity to the closest float <= dValue.
-  ML_INLINE float DoubleToLequal(double dValue) {
+// Round toward negative infinity to the closest float <= dValue.
+ML_INLINE float DoubleToLequal(double dValue) {
     float fValue = (float)dValue;
     return fValue > dValue ? nextafterf(fValue, -HUGE_VALF) : fValue;
-  }
+}
 
-  //======================================================================================================================
-  // Rect
-  //======================================================================================================================
+//======================================================================================================================
+// Rect
+//======================================================================================================================
 
-  template <class T>
-  class ctRect {
-    public:
-      union {
+template <class T>
+class ctRect {
+public:
+    union {
         T vMin[COORD_2D];
 
         struct {
-          T minx;
-          T miny;
+            T minx;
+            T miny;
         };
-      };
+    };
 
-      union {
+    union {
         T vMax[COORD_2D];
 
         struct {
-          T maxx;
-          T maxy;
+            T maxx;
+            T maxy;
         };
-      };
+    };
 
-    public:
-      ML_INLINE ctRect() {
+public:
+    ML_INLINE ctRect() {
         Clear();
-      }
+    }
 
-      ML_INLINE void Clear() {
+    ML_INLINE void Clear() {
         minx = miny = T(1 << 30);
         maxx = maxy = T(-(1 << 30));
-      }
+    }
 
-      ML_INLINE bool IsValid() const {
+    ML_INLINE bool IsValid() const {
         return maxx > minx && maxy > miny;
-      }
+    }
 
-      ML_INLINE void Add(T px, T py) {
+    ML_INLINE void Add(T px, T py) {
         minx = min(minx, px);
         maxx = max(maxx, px);
         miny = min(miny, py);
         maxy = max(maxy, py);
-      }
+    }
 
-      ML_INLINE void Add(const T *pPoint2) {
+    ML_INLINE void Add(const T* pPoint2) {
         Add(pPoint2[0], pPoint2[1]);
-      }
+    }
 
-      ML_INLINE bool IsIntersectWith(const T *pMin, const T *pMax) const {
+    ML_INLINE bool IsIntersectWith(const T* pMin, const T* pMax) const {
         ML_Assert(IsValid());
 
         if (maxx < pMin[0] || maxy < pMin[1] || minx > pMax[0] || miny > pMax[1])
-          return false;
+            return false;
 
         return true;
-      }
+    }
 
-      ML_INLINE bool IsIntersectWith(const ctRect<T> &rRect) const {
+    ML_INLINE bool IsIntersectWith(const ctRect<T>& rRect) const {
         return IsIntersectWith(rRect.vMin, rRect.vMax);
-      }
+    }
 
-      ML_INLINE eClip GetIntersectionStateWith(const T *pMin, const T *pMax) const {
+    ML_INLINE eClip GetIntersectionStateWith(const T* pMin, const T* pMax) const {
         ML_Assert(IsValid());
 
         if (!IsIntersectWith(pMin, pMax))
-          return CLIP_OUT;
+            return CLIP_OUT;
 
         if (minx < pMin[0] && maxx > pMax[0] && miny < pMin[1] && maxy > pMax[1])
-          return CLIP_IN;
+            return CLIP_IN;
 
         return CLIP_PARTIAL;
-      }
+    }
 
-      ML_INLINE eClip GetIntersectionStateWith(const ctRect<T> &rRect) const {
+    ML_INLINE eClip GetIntersectionStateWith(const ctRect<T>& rRect) const {
         return GetIntersectionStateWith(rRect.vMin, rRect.vMax);
-      }
-  };
+    }
+};
 
-  //======================================================================================================================
-  // Frustum
-  //======================================================================================================================
+//======================================================================================================================
+// Frustum
+//======================================================================================================================
 
-  ML_INLINE bool MvpToPlanes(eStyle depthStyle, const float4x4 &m, float4 *pvPlane6) {
+ML_INLINE bool MvpToPlanes(eStyle depthStyle, const float4x4& m, float4* pvPlane6) {
     const float eps = 1e-7f;
 
     float4x4 mt;
@@ -709,7 +708,7 @@ namespace Engine::Math {
     float4 n = mt[2];
 
     if (depthStyle == STYLE_OGL)
-      n += mt[3];
+        n += mt[3];
 
     // Side planes
     l *= rsqrt(dot(l.xyz, l.xyz));
@@ -725,11 +724,11 @@ namespace Engine::Math {
     bool bReversed = abs(n.w) > abs(f.w);
 
     if (bReversed)
-      Swap(n, f);
+        Swap(n, f);
 
     // Handle infinite projection
     if (length(f.xyz) < eps)
-      f = float4(-n.x, -n.y, -n.z, f.w);
+        f = float4(-n.x, -n.y, -n.z, f.w);
 
     pvPlane6[PLANE_LEFT] = l;
     pvPlane6[PLANE_RIGHT] = r;
@@ -739,16 +738,16 @@ namespace Engine::Math {
     pvPlane6[PLANE_FAR] = f;
 
     return bReversed;
-  }
+}
 
-  class cFrustum {
-    private:
-      float4 m_vPlane[PLANES_NUM] = {};
-      float4x4 m_mPlanesT = {};
-      v4f m_vMask[PLANES_NUM] = {};
+class cFrustum {
+private:
+    float4 m_vPlane[PLANES_NUM] = {};
+    float4x4 m_mPlanesT = {};
+    v4f m_vMask[PLANES_NUM] = {};
 
-    public:
-      ML_INLINE void Setup(eStyle depthStyle, const float4x4 &mMvp) {
+public:
+    ML_INLINE void Setup(eStyle depthStyle, const float4x4& mMvp) {
         MvpToPlanes(depthStyle, mMvp, m_vPlane);
 
         m_mPlanesT[0] = m_vPlane[PLANE_LEFT];
@@ -757,248 +756,240 @@ namespace Engine::Math {
         m_mPlanesT[3] = m_vPlane[PLANE_TOP];
         m_mPlanesT.Transpose();
 
-        for (stl::uint32_t i = 0; i < PLANES_NUM; i++)
-          m_vMask[i] = _mm_cmpgt_ps(m_vPlane[i].xmm, _mm_setzero_ps());
-      }
+        for (uint32_t i = 0; i < PLANES_NUM; i++)
+            m_vMask[i] = _mm_cmpgt_ps(m_vPlane[i].xmm, _mm_setzero_ps());
+    }
 
-      ML_INLINE void Translate(const float3 &vPos) {
+    ML_INLINE void Translate(const float3& vPos) {
         // Update of m_vMask is not required, because only m_vMask.w can be changed, but this component doesn't affect results
-        for (stl::uint32_t i = 0; i < PLANES_NUM; i++)
-          m_vPlane[i].w = Dot43(m_vPlane[i], vPos);
-      }
+        for (uint32_t i = 0; i < PLANES_NUM; i++)
+            m_vPlane[i].w = Dot43(m_vPlane[i], vPos);
+    }
 
-      ML_INLINE bool CheckSphere(const float3 &center, float fRadius, stl::uint32_t planes = PLANES_NUM) const {
+    ML_INLINE bool CheckSphere(const float3& center, float fRadius, uint32_t planes = PLANES_NUM) const {
         v4f p1 = v4f_setw1(center.xmm);
 
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          float d = dot(m_vPlane[i], p1);
+        for (uint32_t i = 0; i < planes; i++) {
+            float d = dot(m_vPlane[i], p1);
 
-          if (d < -fRadius)
-            return false;
+            if (d < -fRadius)
+                return false;
         }
 
         return true;
-      }
+    }
 
-      ML_INLINE bool CheckAabb(const float3 &minv, const float3 &maxv, stl::uint32_t planes) const {
+    ML_INLINE bool CheckAabb(const float3& minv, const float3& maxv, uint32_t planes) const {
         v4f min1 = v4f_setw1(minv.xmm);
         v4f max1 = v4f_setw1(maxv.xmm);
 
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
-          v = v4f_dot44(m_vPlane[i].xmm, v);
+        for (uint32_t i = 0; i < planes; i++) {
+            v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
+            v = v4f_dot44(m_vPlane[i].xmm, v);
 
-          if (v4f_isnegative1_all(v))
-            return false;
+            if (v4f_isnegative1_all(v))
+                return false;
         }
 
         return true;
-      }
+    }
 
-      ML_INLINE bool CheckCapsule(const float3 &capsule_start, const float3 &capsule_axis, float capsule_radius,
-                                  stl::uint32_t planes) const {
+    ML_INLINE bool CheckCapsule(const float3& capsule_start, const float3& capsule_axis, float capsule_radius, uint32_t planes) const {
         // https://github.com/toxygen/STA/blob/master/celestia-src/celmath/frustum.cpp
 
         float r2 = capsule_radius * capsule_radius;
         float3 capsule_end = capsule_start + capsule_axis;
 
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          float signedDist0 = Dot43(m_vPlane[i], capsule_start);
-          float signedDist1 = Dot43(m_vPlane[i], capsule_end);
+        for (uint32_t i = 0; i < planes; i++) {
+            float signedDist0 = Dot43(m_vPlane[i], capsule_start);
+            float signedDist1 = Dot43(m_vPlane[i], capsule_end);
 
-          if (signedDist0 * signedDist1 > r2) {
-            if (abs(signedDist0) <= abs(signedDist1)) {
-              if (signedDist0 < -capsule_radius)
-                return false;
+            if (signedDist0 * signedDist1 > r2) {
+                if (abs(signedDist0) <= abs(signedDist1)) {
+                    if (signedDist0 < -capsule_radius)
+                        return false;
+                } else {
+                    if (signedDist1 < -capsule_radius)
+                        return false;
+                }
             }
-            else {
-              if (signedDist1 < -capsule_radius)
-                return false;
-            }
-          }
         }
 
         return true;
-      }
+    }
 
-      ML_INLINE bool CheckSphere_mask(const float3 &center, float fRadius, stl::uint32_t mask, stl::uint32_t planes) const {
+    ML_INLINE bool CheckSphere_mask(const float3& center, float fRadius, uint32_t mask, uint32_t planes) const {
         v4f p1 = v4f_setw1(center.xmm);
 
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          if (!(mask & (1 << i))) {
-            float d = dot(m_vPlane[i], p1);
+        for (uint32_t i = 0; i < planes; i++) {
+            if (!(mask & (1 << i))) {
+                float d = dot(m_vPlane[i], p1);
 
-            if (d < -fRadius)
-              return false;
-          }
+                if (d < -fRadius)
+                    return false;
+            }
         }
 
         return true;
-      }
+    }
 
-      ML_INLINE bool CheckAabb_mask(const float3 &minv, const float3 &maxv, stl::uint32_t mask, stl::uint32_t planes) const {
+    ML_INLINE bool CheckAabb_mask(const float3& minv, const float3& maxv, uint32_t mask, uint32_t planes) const {
         v4f min1 = v4f_setw1(minv.xmm);
         v4f max1 = v4f_setw1(maxv.xmm);
 
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          if (!(mask & (1 << i))) {
-            v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
-            v = v4f_dot44(m_vPlane[i].xmm, v);
+        for (uint32_t i = 0; i < planes; i++) {
+            if (!(mask & (1 << i))) {
+                v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
+                v = v4f_dot44(m_vPlane[i].xmm, v);
 
-            if (v4f_isnegative1_all(v))
-              return false;
-          }
+                if (v4f_isnegative1_all(v))
+                    return false;
+            }
         }
 
         return true;
-      }
+    }
 
-      ML_INLINE eClip CheckSphere_state(const float3 &center, float fRadius, stl::uint32_t planes) const {
+    ML_INLINE eClip CheckSphere_state(const float3& center, float fRadius, uint32_t planes) const {
         v4f p1 = v4f_setw1(center.xmm);
 
         eClip clip = CLIP_IN;
 
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          float d = dot(m_vPlane[i], p1);
-
-          if (d < -fRadius)
-            return CLIP_OUT;
-
-          if (d < fRadius)
-            clip = CLIP_PARTIAL;
-        }
-
-        return clip;
-      }
-
-      ML_INLINE eClip CheckAabb_state(const float3 &minv, const float3 &maxv, stl::uint32_t planes) const {
-        v4f min1 = v4f_setw1(minv.xmm);
-        v4f max1 = v4f_setw1(maxv.xmm);
-
-        eClip clip = CLIP_IN;
-
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
-          v = v4f_dot44(m_vPlane[i].xmm, v);
-
-          if (v4f_isnegative1_all(v))
-            return CLIP_OUT;
-
-          v = _mm_blendv_ps(max1, min1, m_vMask[i]);
-          v = v4f_dot44(m_vPlane[i].xmm, v);
-
-          if (v4f_isnegative1_all(v))
-            clip = CLIP_PARTIAL;
-        }
-
-        return clip;
-      }
-
-      ML_INLINE eClip CheckCapsule_state(const float3 &capsule_start, const float3 &capsule_axis, float capsule_radius,
-                                         stl::uint32_t planes) const {
-        float r2 = capsule_radius * capsule_radius;
-        float3 capsule_end = capsule_start + capsule_axis;
-
-        stl::uint32_t intersections = 0;
-
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          float signedDist0 = Dot43(m_vPlane[i], capsule_start);
-          float signedDist1 = Dot43(m_vPlane[i], capsule_end);
-
-          if (signedDist0 * signedDist1 > r2) {
-            // Endpoints of capsule are on same side of plane. Test closest endpoint to see if it lies closer to the plane than radius
-            if (abs(signedDist0) <= abs(signedDist1)) {
-              if (signedDist0 < -capsule_radius)
-                return CLIP_OUT;
-              else if (signedDist0 < capsule_radius)
-                intersections |= (1 << i);
-            }
-            else {
-              if (signedDist1 < -capsule_radius)
-                return CLIP_OUT;
-              else if (signedDist1 < capsule_radius)
-                intersections |= (1 << i);
-            }
-          }
-          else {
-            // Capsule endpoints are on different sides of the plane, so we have an intersection
-            intersections |= (1 << i);
-          }
-        }
-
-        return !intersections ? CLIP_IN : CLIP_PARTIAL;
-      }
-
-      ML_INLINE eClip CheckSphere_mask_state(const float3 &center, float fRadius, stl::uint32_t &mask,
-                                             stl::uint32_t planes) const {
-        v4f p1 = v4f_setw1(center.xmm);
-
-        eClip clip = CLIP_IN;
-
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          if (!(mask & (1 << i))) {
+        for (uint32_t i = 0; i < planes; i++) {
             float d = dot(m_vPlane[i], p1);
 
             if (d < -fRadius)
-              return CLIP_OUT;
+                return CLIP_OUT;
 
             if (d < fRadius)
-              clip = CLIP_PARTIAL;
-            else
-              mask |= 1 << i;
-          }
+                clip = CLIP_PARTIAL;
         }
 
         return clip;
-      }
+    }
 
-      ML_INLINE eClip CheckAabb_mask_state(const float3 &minv, const float3 &maxv, stl::uint32_t &mask,
-                                           stl::uint32_t planes) const {
+    ML_INLINE eClip CheckAabb_state(const float3& minv, const float3& maxv, uint32_t planes) const {
         v4f min1 = v4f_setw1(minv.xmm);
         v4f max1 = v4f_setw1(maxv.xmm);
 
-        eClip result = CLIP_IN;
+        eClip clip = CLIP_IN;
 
-        for (stl::uint32_t i = 0; i < planes; i++) {
-          if (!(mask & (1 << i))) {
+        for (uint32_t i = 0; i < planes; i++) {
             v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
             v = v4f_dot44(m_vPlane[i].xmm, v);
 
             if (v4f_isnegative1_all(v))
-              return CLIP_OUT;
+                return CLIP_OUT;
 
             v = _mm_blendv_ps(max1, min1, m_vMask[i]);
             v = v4f_dot44(m_vPlane[i].xmm, v);
 
             if (v4f_isnegative1_all(v))
-              result = CLIP_PARTIAL;
-            else
-              mask |= 1 << i;
-          }
+                clip = CLIP_PARTIAL;
+        }
+
+        return clip;
+    }
+
+    ML_INLINE eClip CheckCapsule_state(const float3& capsule_start, const float3& capsule_axis, float capsule_radius, uint32_t planes) const {
+        float r2 = capsule_radius * capsule_radius;
+        float3 capsule_end = capsule_start + capsule_axis;
+
+        uint32_t intersections = 0;
+
+        for (uint32_t i = 0; i < planes; i++) {
+            float signedDist0 = Dot43(m_vPlane[i], capsule_start);
+            float signedDist1 = Dot43(m_vPlane[i], capsule_end);
+
+            if (signedDist0 * signedDist1 > r2) {
+                // Endpoints of capsule are on same side of plane. Test closest endpoint to see if it lies closer to the plane than radius
+                if (abs(signedDist0) <= abs(signedDist1)) {
+                    if (signedDist0 < -capsule_radius)
+                        return CLIP_OUT;
+                    else if (signedDist0 < capsule_radius)
+                        intersections |= (1 << i);
+                } else {
+                    if (signedDist1 < -capsule_radius)
+                        return CLIP_OUT;
+                    else if (signedDist1 < capsule_radius)
+                        intersections |= (1 << i);
+                }
+            } else {
+                // Capsule endpoints are on different sides of the plane, so we have an intersection
+                intersections |= (1 << i);
+            }
+        }
+
+        return !intersections ? CLIP_IN : CLIP_PARTIAL;
+    }
+
+    ML_INLINE eClip CheckSphere_mask_state(const float3& center, float fRadius, uint32_t& mask, uint32_t planes) const {
+        v4f p1 = v4f_setw1(center.xmm);
+
+        eClip clip = CLIP_IN;
+
+        for (uint32_t i = 0; i < planes; i++) {
+            if (!(mask & (1 << i))) {
+                float d = dot(m_vPlane[i], p1);
+
+                if (d < -fRadius)
+                    return CLIP_OUT;
+
+                if (d < fRadius)
+                    clip = CLIP_PARTIAL;
+                else
+                    mask |= 1 << i;
+            }
+        }
+
+        return clip;
+    }
+
+    ML_INLINE eClip CheckAabb_mask_state(const float3& minv, const float3& maxv, uint32_t& mask, uint32_t planes) const {
+        v4f min1 = v4f_setw1(minv.xmm);
+        v4f max1 = v4f_setw1(maxv.xmm);
+
+        eClip result = CLIP_IN;
+
+        for (uint32_t i = 0; i < planes; i++) {
+            if (!(mask & (1 << i))) {
+                v4f v = _mm_blendv_ps(min1, max1, m_vMask[i]);
+                v = v4f_dot44(m_vPlane[i].xmm, v);
+
+                if (v4f_isnegative1_all(v))
+                    return CLIP_OUT;
+
+                v = _mm_blendv_ps(max1, min1, m_vMask[i]);
+                v = v4f_dot44(m_vPlane[i].xmm, v);
+
+                if (v4f_isnegative1_all(v))
+                    result = CLIP_PARTIAL;
+                else
+                    mask |= 1 << i;
+            }
         }
 
         return result;
-      }
+    }
 
-      ML_INLINE void SetNearFar(float zNearNeg, float zFarNeg) {
+    ML_INLINE void SetNearFar(float zNearNeg, float zFarNeg) {
         m_vPlane[PLANE_NEAR].w = zNearNeg;
         m_vPlane[PLANE_FAR].w = -zFarNeg;
-      }
+    }
 
-      ML_INLINE void SetFar(float zFarNeg) {
+    ML_INLINE void SetFar(float zFarNeg) {
         m_vPlane[PLANE_FAR].w = -zFarNeg;
-      }
+    }
 
-      ML_INLINE const float4 &GetPlane(stl::uint32_t plane) {
+    ML_INLINE const float4& GetPlane(uint32_t plane) {
         ML_Assert(plane < PLANES_NUM);
 
         return m_vPlane[plane];
-      }
-  };
+    }
+};
 
-  ML_INLINE void DecomposeProjection(eStyle originStyle, eStyle depthStyle, const float4x4 &proj, stl::uint32_t *puiFlags,
-                                     float *pfSettings15, float *pfUnproject2, float *pfFrustum4,
-                                     float *pfProject3, float *pfSafeNearZ) {
+ML_INLINE void DecomposeProjection(eStyle originStyle, eStyle depthStyle, const float4x4& proj, uint32_t* puiFlags, float* pfSettings15, float* pfUnproject2, float* pfFrustum4,
+    float* pfProject3, float* pfSafeNearZ) {
     float4 vPlane[PLANES_NUM];
     bool bReversedZ = MvpToPlanes(depthStyle, proj, vPlane);
 
@@ -1009,136 +1000,132 @@ namespace Engine::Math {
 
     float x0, x1, y0, y1;
     if (bIsOrtho) {
-      x0 = -vPlane[PLANE_LEFT].w;
-      x1 = vPlane[PLANE_RIGHT].w;
-      y0 = -vPlane[PLANE_BOTTOM].w;
-      y1 = vPlane[PLANE_TOP].w;
+        x0 = -vPlane[PLANE_LEFT].w;
+        x1 = vPlane[PLANE_RIGHT].w;
+        y0 = -vPlane[PLANE_BOTTOM].w;
+        y1 = vPlane[PLANE_TOP].w;
 
-      if (proj.a11 < 0.0f)
-        Swap(y0, y1);
-    }
-    else {
-      x0 = vPlane[PLANE_LEFT].z / vPlane[PLANE_LEFT].x;
-      x1 = vPlane[PLANE_RIGHT].z / vPlane[PLANE_RIGHT].x;
-      y0 = vPlane[PLANE_BOTTOM].z / vPlane[PLANE_BOTTOM].y;
-      y1 = vPlane[PLANE_TOP].z / vPlane[PLANE_TOP].y;
+        if (proj.a11 < 0.0f)
+            Swap(y0, y1);
+    } else {
+        x0 = vPlane[PLANE_LEFT].z / vPlane[PLANE_LEFT].x;
+        x1 = vPlane[PLANE_RIGHT].z / vPlane[PLANE_RIGHT].x;
+        y0 = vPlane[PLANE_BOTTOM].z / vPlane[PLANE_BOTTOM].y;
+        y1 = vPlane[PLANE_TOP].z / vPlane[PLANE_TOP].y;
     }
 
     // const float3& col2 = bReversedZ ? proj.col3 : proj.col2;
     float4 clip = proj * float4(0.0f, 0.0f, fNearZ, 1.0f);
-    float3 col2 = bIsOrtho
-                    ? float3(proj.Col(2)) * (bReversedZ ? -1.0f : 1.0f)
-                    : float3(0.0f, 0.0f, clip.w > 0.0f ? 1.0f : -1.0f);
+    float3 col2 = bIsOrtho ? float3(proj.Col(2)) * (bReversedZ ? -1.0f : 1.0f) : float3(0.0f, 0.0f, clip.w > 0.0f ? 1.0f : -1.0f);
     bool cmp = dot(cross(float3(proj.Col(0)), float3(proj.Col(1))), col2.xyz) > 0.0f;
     bool bLeftHanded = proj.a11 > 0.0f ? cmp : !cmp;
 
     if (puiFlags) {
-      *puiFlags = bIsOrtho ? PROJ_ORTHO : 0;
-      *puiFlags |= bReversedZ ? PROJ_REVERSED_Z : 0;
-      *puiFlags |= bLeftHanded ? PROJ_LEFT_HANDED : 0;
+        *puiFlags = bIsOrtho ? PROJ_ORTHO : 0;
+        *puiFlags |= bReversedZ ? PROJ_REVERSED_Z : 0;
+        *puiFlags |= bLeftHanded ? PROJ_LEFT_HANDED : 0;
     }
 
     if (pfUnproject2) {
-      // z = u0 / (depth + u1)
+        // z = u0 / (depth + u1)
 
-      pfUnproject2[0] = ML_DEPTH_C0 * proj.a23 / proj.a32;
-      pfUnproject2[1] = -(ML_DEPTH_C0 * proj.a22 / proj.a32 + ML_DEPTH_C1);
+        pfUnproject2[0] = ML_DEPTH_C0 * proj.a23 / proj.a32;
+        pfUnproject2[1] = -(ML_DEPTH_C0 * proj.a22 / proj.a32 + ML_DEPTH_C1);
 
-      // z = 1 / (depth * u0 + u1);
+        // z = 1 / (depth * u0 + u1);
 
-      // pfUnproject2[0] = proj.a32 / (ML_DEPTH_C0 * proj.a23);
-      // pfUnproject2[1] = -(proj.a22 / proj.a23 + ML_DEPTH_C1 / pfUnproject2[0]);
+        // pfUnproject2[0] = proj.a32 / (ML_DEPTH_C0 * proj.a23);
+        // pfUnproject2[1] = -(proj.a22 / proj.a23 + ML_DEPTH_C1 / pfUnproject2[0]);
     }
 
     if (pfSafeNearZ) {
-      *pfSafeNearZ = fNearZ - ML_DEPTH_EPS;
+        *pfSafeNearZ = fNearZ - ML_DEPTH_EPS;
 
-      if (!bIsOrtho) {
-        float maxx = max(abs(x0), abs(x1));
-        float maxy = max(abs(y0), abs(y1));
+        if (!bIsOrtho) {
+            float maxx = max(abs(x0), abs(x1));
+            float maxy = max(abs(y0), abs(y1));
 
-        *pfSafeNearZ *= sqrt(maxx * maxx + maxy * maxy + 1.0f);
-      }
+            *pfSafeNearZ *= sqrt(maxx * maxx + maxy * maxy + 1.0f);
+        }
     }
 
     if (pfProject3) {
-      // IMPORTANT: Rg - geometry radius, Rp - projected radius, Rn - projected normalized radius
-      //      keep in mind:
-      //          zp = -(mView * p).z
-      //          zp_fix = mix(zp, 1.0, bIsOrtho), or
-      //          zp_fix = (mViewProj * p).w
-      //      project:
-      //          Rn.x = Rg * pfProject3[0] / zp_fix
-      //          Rn.y = Rg * pfProject3[1] / zp_fix
-      //          Rp = 0.5 * viewport.w * Rn.x, or
-      //          Rp = 0.5 * viewport.h * Rn.y, or
-      //          Rp = Rg * K / zp_fix
-      //      unproject:
-      //          Rn.x = 2.0 * Rp / viewport.w
-      //          Rn.y = 2.0 * Rp / viewport.h
-      //          Rg = Rn.x * zp_fix / pfProject3[0], or
-      //          Rg = Rn.y * zp_fix / pfProject3[1], or
-      //          Rg = Rp * zp_fix / K
-      //      K = 0.5 * viewport.w * pfProject3[0] = 0.5 * viewport.h * pfProject3[1]
+        // IMPORTANT: Rg - geometry radius, Rp - projected radius, Rn - projected normalized radius
+        //      keep in mind:
+        //          zp = -(mView * p).z
+        //          zp_fix = mix(zp, 1.0, bIsOrtho), or
+        //          zp_fix = (mViewProj * p).w
+        //      project:
+        //          Rn.x = Rg * pfProject3[0] / zp_fix
+        //          Rn.y = Rg * pfProject3[1] / zp_fix
+        //          Rp = 0.5 * viewport.w * Rn.x, or
+        //          Rp = 0.5 * viewport.h * Rn.y, or
+        //          Rp = Rg * K / zp_fix
+        //      unproject:
+        //          Rn.x = 2.0 * Rp / viewport.w
+        //          Rn.y = 2.0 * Rp / viewport.h
+        //          Rg = Rn.x * zp_fix / pfProject3[0], or
+        //          Rg = Rn.y * zp_fix / pfProject3[1], or
+        //          Rg = Rp * zp_fix / K
+        //      K = 0.5 * viewport.w * pfProject3[0] = 0.5 * viewport.h * pfProject3[1]
 
-      float fProjectx = 2.0f / (x1 - x0);
-      float fProjecty = 2.0f / (y1 - y0);
+        float fProjectx = 2.0f / (x1 - x0);
+        float fProjecty = 2.0f / (y1 - y0);
 
-      pfProject3[0] = abs(fProjectx);
-      pfProject3[1] = abs(fProjecty);
-      pfProject3[2] = bIsOrtho ? 1.0f : 0.0f;
+        pfProject3[0] = abs(fProjectx);
+        pfProject3[1] = abs(fProjecty);
+        pfProject3[2] = bIsOrtho ? 1.0f : 0.0f;
     }
 
     if (pfFrustum4) {
-      // IMPORTANT: view space position from screen space uv [0, 1]
-      //          ray.xy = (pfFrustum4.zw * uv + pfFrustum4.xy) * mix(zDistanceNeg, -1.0, bIsOrtho)
-      //          ray.z = 1.0 * zDistanceNeg
+        // IMPORTANT: view space position from screen space uv [0, 1]
+        //          ray.xy = (pfFrustum4.zw * uv + pfFrustum4.xy) * mix(zDistanceNeg, -1.0, bIsOrtho)
+        //          ray.z = 1.0 * zDistanceNeg
 
-      pfFrustum4[0] = -x0;
-      pfFrustum4[2] = x0 - x1;
+        pfFrustum4[0] = -x0;
+        pfFrustum4[2] = x0 - x1;
 
-      if (originStyle == STYLE_D3D) {
-        pfFrustum4[1] = -y1;
-        pfFrustum4[3] = y1 - y0;
-      }
-      else {
-        pfFrustum4[1] = -y0;
-        pfFrustum4[3] = y0 - y1;
-      }
+        if (originStyle == STYLE_D3D) {
+            pfFrustum4[1] = -y1;
+            pfFrustum4[3] = y1 - y0;
+        } else {
+            pfFrustum4[1] = -y0;
+            pfFrustum4[3] = y0 - y1;
+        }
     }
 
     if (pfSettings15) {
-      // Swap is possible, because it is the last pass...
-      if (x0 > x1)
-        Swap(x0, x1);
+        // Swap is possible, because it is the last pass...
+        if (x0 > x1)
+            Swap(x0, x1);
 
-      if (y0 > y1)
-        Swap(y0, y1);
+        if (y0 > y1)
+            Swap(y0, y1);
 
-      float fAngleY0 = atan(bIsOrtho ? 0.0f : y0);
-      float fAngleY1 = atan(bIsOrtho ? 0.0f : y1);
-      float fAngleX0 = atan(bIsOrtho ? 0.0f : x0);
-      float fAngleX1 = atan(bIsOrtho ? 0.0f : x1);
+        float fAngleY0 = atan(bIsOrtho ? 0.0f : y0);
+        float fAngleY1 = atan(bIsOrtho ? 0.0f : y1);
+        float fAngleX0 = atan(bIsOrtho ? 0.0f : x0);
+        float fAngleX1 = atan(bIsOrtho ? 0.0f : x1);
 
-      float fAspect = (x1 - x0) / (y1 - y0);
+        float fAspect = (x1 - x0) / (y1 - y0);
 
-      pfSettings15[PROJ_ZNEAR] = fNearZ;
-      pfSettings15[PROJ_ZFAR] = fFarZ;
-      pfSettings15[PROJ_ASPECT] = fAspect;
-      pfSettings15[PROJ_FOVX] = fAngleX1 - fAngleX0;
-      pfSettings15[PROJ_FOVY] = fAngleY1 - fAngleY0;
-      pfSettings15[PROJ_MINX] = x0 * fNearZ;
-      pfSettings15[PROJ_MAXX] = x1 * fNearZ;
-      pfSettings15[PROJ_MINY] = y0 * fNearZ;
-      pfSettings15[PROJ_MAXY] = y1 * fNearZ;
-      pfSettings15[PROJ_ANGLEMINX] = fAngleX0;
-      pfSettings15[PROJ_ANGLEMAXX] = fAngleX1;
-      pfSettings15[PROJ_ANGLEMINY] = fAngleY0;
-      pfSettings15[PROJ_ANGLEMAXY] = fAngleY1;
-      pfSettings15[PROJ_DIRX] = (fAngleX0 + fAngleX1) * 0.5f;
-      pfSettings15[PROJ_DIRY] = (fAngleY0 + fAngleY1) * 0.5f;
+        pfSettings15[PROJ_ZNEAR] = fNearZ;
+        pfSettings15[PROJ_ZFAR] = fFarZ;
+        pfSettings15[PROJ_ASPECT] = fAspect;
+        pfSettings15[PROJ_FOVX] = fAngleX1 - fAngleX0;
+        pfSettings15[PROJ_FOVY] = fAngleY1 - fAngleY0;
+        pfSettings15[PROJ_MINX] = x0 * fNearZ;
+        pfSettings15[PROJ_MAXX] = x1 * fNearZ;
+        pfSettings15[PROJ_MINY] = y0 * fNearZ;
+        pfSettings15[PROJ_MAXY] = y1 * fNearZ;
+        pfSettings15[PROJ_ANGLEMINX] = fAngleX0;
+        pfSettings15[PROJ_ANGLEMAXX] = fAngleX1;
+        pfSettings15[PROJ_ANGLEMINY] = fAngleY0;
+        pfSettings15[PROJ_ANGLEMAXY] = fAngleY1;
+        pfSettings15[PROJ_DIRX] = (fAngleX0 + fAngleX1) * 0.5f;
+        pfSettings15[PROJ_DIRY] = (fAngleY0 + fAngleY1) * 0.5f;
     }
-  }
+}
 
 #include "Guts/other.h"
 #include "Guts/packing.h"

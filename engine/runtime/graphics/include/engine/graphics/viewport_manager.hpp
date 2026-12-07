@@ -1,5 +1,5 @@
 #pragma once
-#include <../../../../stl/include/engine/stl/memory.hpp>
+#include <engine/stl/memory.hpp>
 
 namespace Engine::Application {
   class GraphicsWindow;
@@ -8,9 +8,9 @@ namespace Engine::Application {
     public:
       virtual ~ViewportManager() = default;
 
-      virtual void createViewport(const SharedPtr<GraphicsWindow> &window) const = 0;
+      virtual void createViewport(const stl::intrusive_shared_ptr<GraphicsWindow> &window) const = 0;
 
-      virtual void render(const SharedPtr<GraphicsWindow> &window) const = 0;
+      virtual void render(const stl::intrusive_shared_ptr<GraphicsWindow> &window) const = 0;
 
     private:
 

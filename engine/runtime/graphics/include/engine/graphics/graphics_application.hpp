@@ -1,7 +1,8 @@
 #pragma once
 #include <memory>
 #include <utility>
-#include <../../../../stl/include/engine/stl/vector.hpp>
+#include <engine/stl/vector.hpp>
+#include <engine/stl/memory.hpp>
 #include <engine/events/event.hpp>
 #include <engine/application/platform_application.hpp>
 
@@ -51,26 +52,26 @@ namespace Engine::Application {
 
   class GraphicsApplication {
     public:
-      explicit GraphicsApplication(const SharedPtr<Renderer::RendererContext> &rendererContext);
+      explicit GraphicsApplication(const stl::intrusive_shared_ptr<Renderer::RendererContext> &rendererContext);
 
       virtual ~GraphicsApplication();
 
-      virtual SharedPtr<GraphicsWindow> addWindow(
-        const SharedPtr<GraphicsWindow> &graphicalWindow,
+      virtual stl::intrusive_shared_ptr<GraphicsWindow> addWindow(
+        const stl::intrusive_shared_ptr<GraphicsWindow> &graphicalWindow,
         bool showImmediately
       ) const;
 
       void pollInputs() const;
 
     protected:
-      SharedPtr<PlatformApplication> platformApplication;
+      stl::intrusive_shared_ptr<PlatformApplication> platformApplication;
 
     private:
       mutable Events::EventDispatcher eventDispatcher;
 
-      mutable stl::vector<SharedPtr<GraphicsWindow>> windows;
+      mutable stl::vector<stl::intrusive_shared_ptr<GraphicsWindow>> windows;
 
-      SharedPtr<Renderer::RendererContext> rendererContext;
+      stl::intrusive_shared_ptr<Renderer::RendererContext> rendererContext;
 
       void onWindowShow(const Events::WindowShown &event);
       void onWindowHide(const Events::WindowHidden &event);

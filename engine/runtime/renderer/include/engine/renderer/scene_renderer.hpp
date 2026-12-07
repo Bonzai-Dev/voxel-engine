@@ -1,5 +1,5 @@
 #pragma once
-#include <../../../../stl/include/engine/stl/memory.hpp>
+#include <engine/stl/memory.hpp>
 #include "renderer_resource.hpp"
 
 namespace Engine::Application {
@@ -14,11 +14,11 @@ namespace Engine::Renderer {
   // TODO: Base class for other kinds of scene renderers
   class SceneRenderer: public RendererResource {
     public:
-      explicit SceneRenderer(const SharedPtr<RendererContext> &rendererContext);
+      explicit SceneRenderer(const stl::intrusive_shared_ptr<RendererContext> &rendererContext);
 
       ~SceneRenderer() override;
 
     private:
-      SharedPtr<RendererContext> context;
+      stl::intrusive_shared_ptr<RendererContext> context;
   };
 }

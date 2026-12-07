@@ -3,7 +3,7 @@
 #pragma once
 
 // asfloat
-ML_INLINE float asfloat(stl::uint32_t x) {
+ML_INLINE float asfloat(uint32_t x) {
     return *(float*)&x;
 }
 
@@ -16,8 +16,8 @@ ML_INLINE float4 asfloat(const uint4& x) {
 }
 
 // asuint
-ML_INLINE stl::uint32_t asuint(float x) {
-    return *(stl::uint32_t*)&x;
+ML_INLINE uint32_t asuint(float x) {
+    return *(uint32_t*)&x;
 }
 
 ML_INLINE uint2 asuint(const float2& x) {
@@ -94,7 +94,7 @@ ML_INLINE int2::operator double2() const {
 
 // uint2
 ML_INLINE uint2::operator int2() const {
-    return int2((stl::int32_t)x, (stl::int32_t)y);
+    return int2((int32_t)x, (int32_t)y);
 }
 
 ML_INLINE uint2::operator float2() const {
@@ -107,7 +107,7 @@ ML_INLINE uint2::operator double2() const {
 
 // float2
 ML_INLINE float2::operator int2() const {
-    return int2((stl::int32_t)x, (stl::int32_t)y);
+    return int2((int32_t)x, (int32_t)y);
 }
 
 ML_INLINE float2::operator uint2() const {
@@ -124,7 +124,7 @@ ML_INLINE float2::operator float16_t2() const {
     v4i p = _mm_cvtps_ph(t, _MM_FROUND_TO_NEAREST_INT);
 
     float16_t2 r;
-    r.xy = (stl::uint32_t)_mm_cvtsi128_si32(p);
+    r.xy = (uint32_t)_mm_cvtsi128_si32(p);
 
     return r;
 #else
@@ -134,7 +134,7 @@ ML_INLINE float2::operator float16_t2() const {
 
 // double2
 ML_INLINE double2::operator int2() const {
-    return int2((stl::int32_t)x, (stl::int32_t)y);
+    return int2((int32_t)x, (int32_t)y);
 }
 
 ML_INLINE double2::operator uint2() const {
@@ -241,7 +241,7 @@ ML_INLINE float4::operator float16_t4() const {
 
 #if (ML_INTRINSIC_LEVEL >= ML_INTRINSIC_AVX1 && ML_ALLOW_HW_FP16)
     v4i v = _mm_cvtps_ph(xmm, _MM_FROUND_TO_NEAREST_INT);
-    r.xyzw = (stl::uint64_t)_mm_cvtsi128_si64(v);
+    r.xyzw = (uint64_t)_mm_cvtsi128_si64(v);
 #else
     v4i v = ToSmallFloat4<fp16>(xmm);
     r.xyzw = v4i_to_u64(v);
@@ -308,7 +308,7 @@ ML_INLINE float16_t2::operator float2() const {
 #ifdef ML_NATIVE_FLOAT16_T
     return float2(float(x), float(y));
 #elif (ML_INTRINSIC_LEVEL >= ML_INTRINSIC_AVX1 && ML_ALLOW_HW_FP16)
-    v4i t = _mm_cvtsi32_si128((stl::int32_t)xy);
+    v4i t = _mm_cvtsi32_si128((int32_t)xy);
     v4f f = _mm_cvtph_ps(t);
 
     float2 r;
@@ -347,7 +347,7 @@ ML_INLINE float16_t8::float16_t8(const float4& a, const float4& b) {
 
 // float8_e4m3
 ML_INLINE float8_e4m3_t::float8_e4m3_t(float v) {
-    x = (stl::uint8_t)ToSmallFloat<fp8_e4m3>(v);
+    x = (uint8_t)ToSmallFloat<fp8_e4m3>(v);
 }
 
 ML_INLINE float8_e4m3_t::operator float() const {
@@ -378,7 +378,7 @@ ML_INLINE float8_e4m3_t8::float8_e4m3_t8(const float4& a, const float4& b) {
 
 // float8_e5m2
 ML_INLINE float8_e5m2_t::float8_e5m2_t(float v) {
-    x = (stl::uint8_t)ToSmallFloat<fp8_e5m2>(v);
+    x = (uint8_t)ToSmallFloat<fp8_e5m2>(v);
 }
 
 ML_INLINE float8_e5m2_t::operator float() const {

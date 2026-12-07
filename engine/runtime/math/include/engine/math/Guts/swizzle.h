@@ -7,18 +7,18 @@
 #define ML_Z 2
 #define ML_W 3
 
-template <class C, typename T, stl::uint32_t... Indices>
+template <class C, typename T, uint32_t... Indices>
 class swizzle {
 private:
     // Based on: https://kiorisyshen.github.io/2018/08/27/Vector%20Swizzling%20and%20Parameter%20Pack%20in%20C++/
     T a[sizeof...(Indices)];
 
 public:
-    static constexpr stl::uint32_t i[] = {Indices...};
-    static constexpr stl::size_t N = sizeof...(Indices);
+    static constexpr uint32_t i[] = {Indices...};
+    static constexpr size_t N = sizeof...(Indices);
 
     ML_INLINE void operator=(const C& rhs) {
-        for (stl::size_t n = 0; n < N; n++)
+        for (size_t n = 0; n < N; n++)
             a[i[n]] = rhs[n];
     }
 
@@ -63,12 +63,12 @@ public:
 
 // v4i
 
-template <class C, stl::uint32_t X, stl::uint32_t Y>
+template <class C, uint32_t X, uint32_t Y>
 class v4i_swizzle2 {
 private:
     union {
         v4i vec;
-        stl::int32_t a[COORD_4D];
+        int32_t a[COORD_4D];
     };
 
 public:
@@ -91,12 +91,12 @@ public:
     ML_SWIZZLE_2_OP(^=, _mm_xor_si128, v4i_swizzle)
 };
 
-template <class C, stl::uint32_t X, stl::uint32_t Y, stl::uint32_t Z>
+template <class C, uint32_t X, uint32_t Y, uint32_t Z>
 class v4i_swizzle3 {
 private:
     union {
         v4i vec;
-        stl::int32_t a[COORD_4D];
+        int32_t a[COORD_4D];
     };
 
 public:
@@ -119,12 +119,12 @@ public:
     ML_SWIZZLE_3_OP(^=, _mm_xor_si128, v4i_swizzle)
 };
 
-template <class C, stl::uint32_t X, stl::uint32_t Y, stl::uint32_t Z, stl::uint32_t W>
+template <class C, uint32_t X, uint32_t Y, uint32_t Z, uint32_t W>
 class v4i_swizzle4 {
 private:
     union {
         v4i vec;
-        stl::int32_t a[COORD_4D];
+        int32_t a[COORD_4D];
     };
 
 public:
@@ -149,12 +149,12 @@ public:
 
 // v4u
 
-template <class C, stl::uint32_t X, stl::uint32_t Y>
+template <class C, uint32_t X, uint32_t Y>
 class v4u_swizzle2 {
 private:
     union {
         v4i vec;
-        stl::uint32_t a[COORD_4D];
+        uint32_t a[COORD_4D];
     };
 
 public:
@@ -177,12 +177,12 @@ public:
     ML_SWIZZLE_2_OP(^=, _mm_xor_si128, v4i_swizzle)
 };
 
-template <class C, stl::uint32_t X, stl::uint32_t Y, stl::uint32_t Z>
+template <class C, uint32_t X, uint32_t Y, uint32_t Z>
 class v4u_swizzle3 {
 private:
     union {
         v4i vec;
-        stl::uint32_t a[COORD_4D];
+        uint32_t a[COORD_4D];
     };
 
 public:
@@ -205,12 +205,12 @@ public:
     ML_SWIZZLE_3_OP(^=, _mm_xor_si128, v4i_swizzle)
 };
 
-template <class C, stl::uint32_t X, stl::uint32_t Y, stl::uint32_t Z, stl::uint32_t W>
+template <class C, uint32_t X, uint32_t Y, uint32_t Z, uint32_t W>
 class v4u_swizzle4 {
 private:
     union {
         v4i vec;
-        stl::uint32_t a[COORD_4D];
+        uint32_t a[COORD_4D];
     };
 
 public:
@@ -235,7 +235,7 @@ public:
 
 // v4f
 
-template <class C, stl::uint32_t X, stl::uint32_t Y>
+template <class C, uint32_t X, uint32_t Y>
 class v4f_swizzle2 {
 private:
     union {
@@ -257,7 +257,7 @@ public:
     ML_SWIZZLE_2_OP(/=, _mm_div_ps, v4f_swizzle)
 };
 
-template <class C, stl::uint32_t X, stl::uint32_t Y, stl::uint32_t Z>
+template <class C, uint32_t X, uint32_t Y, uint32_t Z>
 class v4f_swizzle3 {
 private:
     union {
@@ -279,7 +279,7 @@ public:
     ML_SWIZZLE_3_OP(/=, _mm_div_ps, v4f_swizzle)
 };
 
-template <class C, stl::uint32_t X, stl::uint32_t Y, stl::uint32_t Z, stl::uint32_t W>
+template <class C, uint32_t X, uint32_t Y, uint32_t Z, uint32_t W>
 class v4f_swizzle4 {
 private:
     union {
@@ -303,7 +303,7 @@ public:
 
 // v4d
 
-template <class C, stl::uint32_t X, stl::uint32_t Y>
+template <class C, uint32_t X, uint32_t Y>
 class v4d_swizzle2 {
 private:
     union {
@@ -325,7 +325,7 @@ public:
     ML_SWIZZLE_2_OP(/=, _mm256_div_pd, v4d_swizzle)
 };
 
-template <class C, stl::uint32_t X, stl::uint32_t Y, stl::uint32_t Z>
+template <class C, uint32_t X, uint32_t Y, uint32_t Z>
 class v4d_swizzle3 {
 private:
     union {
@@ -347,7 +347,7 @@ public:
     ML_SWIZZLE_3_OP(/=, _mm256_div_pd, v4d_swizzle)
 };
 
-template <class C, stl::uint32_t X, stl::uint32_t Y, stl::uint32_t Z, stl::uint32_t W>
+template <class C, uint32_t X, uint32_t Y, uint32_t Z, uint32_t W>
 class v4d_swizzle4 {
 private:
     union {

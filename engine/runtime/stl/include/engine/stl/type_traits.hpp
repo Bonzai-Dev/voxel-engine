@@ -1,9 +1,9 @@
 #pragma once
 #include <type_traits>
-#include <../../../../stl/include/engine/stl/array.hpp>
-#include <../../../../stl/include/engine/stl/string_view.hpp>
-#include "../../../../core/include/engine/core/assert.hpp"
-#include "../../../../core/include/engine/core/platform.hpp"
+#include <engine/stl/string_view.hpp>
+#include <engine/core/assert.hpp>
+#include <engine/core/platform.hpp>
+#include <engine/stl/array.hpp>
 
 namespace Engine::stl::detail {
   template <size_t... indexSequence>

@@ -1,18 +1,17 @@
 #pragma once
-#include <memory>
-#include <../../../../stl/include/engine/stl/cstdint.hpp>
-#include <engine/core/string.hpp>
-#include <../../../../stl/include/engine/stl/memory.hpp>
-#include <../../../../stl/include/engine/stl/vector.hpp>
+#include <engine/stl/cstdint.hpp>
+#include <engine/stl/string.hpp>
+#include <engine/stl/memory.hpp>
+#include <engine/stl/vector.hpp>
 
 namespace Engine::Application {
   struct MonitorInfo {
     stl::string name;
 
-    stl::uint32_t monitorId = 0;
-    stl::uint32_t nativeWidth = 0;
-    stl::uint32_t nativeHeight = 0;
-    stl::uint32_t dpi = 0;
+    uint32_t monitorId = 0;
+    uint32_t nativeWidth = 0;
+    uint32_t nativeHeight = 0;
+    uint32_t dpi = 0;
   };
 
   struct DisplayInfo {
@@ -20,7 +19,7 @@ namespace Engine::Application {
     stl::vector<MonitorInfo> monitorInfo;
   };
 
-  class PlatformApplication: public RefCounted {
+  class PlatformApplication: public stl::enable_intrusive_sharing {
     public:
       explicit PlatformApplication();
 

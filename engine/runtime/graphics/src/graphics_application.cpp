@@ -8,7 +8,7 @@
 #include <engine/renderer/renderer_context.hpp>
 #include <engine/renderer/ui_renderer.hpp>
 #include <engine/renderer/scene_renderer.hpp>
-#include <../../stl/include/engine/stl/memory.hpp>
+#include <engine/stl/memory.hpp>
 #include <engine/graphics/graphics_window.hpp>
 #include <engine/graphics/graphics_application.hpp>
 
@@ -20,7 +20,7 @@ namespace {
 }
 
 namespace Engine::Application {
-  GraphicsApplication::GraphicsApplication(const SharedPtr<Renderer::RendererContext> &rendererContext):
+  GraphicsApplication::GraphicsApplication(const stl::intrusive_shared_ptr<Renderer::RendererContext> &rendererContext):
   rendererContext(rendererContext), platformApplication(nullptr) {
     EventDispatcher::listen<WindowShown>([&](const WindowShown &event) { onWindowShow(event); });
     EventDispatcher::listen<WindowHidden>([&](const WindowHidden &event) { onWindowHide(event); });
@@ -41,14 +41,14 @@ namespace Engine::Application {
     EventDispatcher::listen<KeyPressedEvent>([&](const KeyPressedEvent &event) { onKeyPressed(event); });
     EventDispatcher::listen<KeyReleasedEvent>([&](const KeyReleasedEvent &event) { onKeyReleased(event); });
 
-    platformApplication = SharedPtr<PlatformApplication>::create();
+    platformApplication = stl::intrusive_shared_ptr<PlatformApplication>::create();
   }
 
   GraphicsApplication::~GraphicsApplication() {
   }
 
-  SharedPtr<GraphicsWindow> GraphicsApplication::addWindow(
-    const SharedPtr<GraphicsWindow> &graphicalWindow,
+  stl::intrusive_shared_ptr<GraphicsWindow> GraphicsApplication::addWindow(
+    const stl::intrusive_shared_ptr<GraphicsWindow> &graphicalWindow,
     bool showImmediately
   ) const {
     {
@@ -61,7 +61,7 @@ namespace Engine::Application {
         .resizable = graphicalWindow->isResizable(),
       };
 
-      SharedPtr<PlatformWindow> newWindow = SharedPtr<PlatformWindow>::create(options);
+      stl::intrusive_shared_ptr<PlatformWindow> newWindow = stl::intrusive_shared_ptr<PlatformWindow>::create(options);
       graphicalWindow->setNativeWindow(newWindow);
     }
 
@@ -78,8 +78,8 @@ namespace Engine::Application {
   }
 
   // void GraphicsApplication::render() const {
-  // for (const SharedPtr<GraphicsWindow> &graphicsWindow: windows) {
-  //   const SharedPtr<Application::PlatformWindow> nativeWindow = graphicsWindow->getNativeWindow();
+  // for (const stl::intrusive_shared_ptr<GraphicsWindow> &graphicsWindow: windows) {
+  //   const stl::intrusive_shared_ptr<Application::PlatformWindow> nativeWindow = graphicsWindow->getNativeWindow();
   //   auto *window = static_cast<SDL_Window*>(nativeWindow->getHandle());
   //
   //   int width = 0;

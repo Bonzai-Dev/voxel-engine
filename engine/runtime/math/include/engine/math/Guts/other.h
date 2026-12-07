@@ -6,7 +6,7 @@
 // Other
 //======================================================================================================================
 
-ML_INLINE float SplitZ_Logarithmic(stl::uint32_t i, stl::uint32_t splits, float fZnear, float fZfar) {
+ML_INLINE float SplitZ_Logarithmic(uint32_t i, uint32_t splits, float fZnear, float fZfar) {
     float ratio = fZfar / fZnear;
     float k = float(i) / float(splits);
     float z = fZnear * pow(ratio, k);
@@ -14,7 +14,7 @@ ML_INLINE float SplitZ_Logarithmic(stl::uint32_t i, stl::uint32_t splits, float 
     return z;
 }
 
-ML_INLINE float SplitZ_Uniform(stl::uint32_t i, stl::uint32_t splits, float fZnear, float fZfar) {
+ML_INLINE float SplitZ_Uniform(uint32_t i, uint32_t splits, float fZnear, float fZfar) {
     float delta = fZfar - fZnear;
     float k = float(i) / float(splits);
     float z = fZnear + delta * k;
@@ -22,7 +22,7 @@ ML_INLINE float SplitZ_Uniform(stl::uint32_t i, stl::uint32_t splits, float fZne
     return z;
 }
 
-ML_INLINE float SplitZ_Mixed(stl::uint32_t i, stl::uint32_t splits, float fZnear, float fZfar, float lambda) {
+ML_INLINE float SplitZ_Mixed(uint32_t i, uint32_t splits, float fZnear, float fZfar, float lambda) {
     float z_log = SplitZ_Logarithmic(i, splits, fZnear, fZfar);
     float z_uni = SplitZ_Uniform(i, splits, fZnear, fZfar);
     float z = lerp(z_log, z_uni, lambda);
@@ -30,7 +30,7 @@ ML_INLINE float SplitZ_Mixed(stl::uint32_t i, stl::uint32_t splits, float fZnear
     return z;
 }
 
-ML_INLINE stl::uint32_t GreatestCommonDivisor(stl::uint32_t a, stl::uint32_t b) {
+ML_INLINE uint32_t GreatestCommonDivisor(uint32_t a, uint32_t b) {
     while (a && b) {
         if (a >= b)
             a = a % b;
@@ -41,7 +41,7 @@ ML_INLINE stl::uint32_t GreatestCommonDivisor(stl::uint32_t a, stl::uint32_t b) 
     return a + b;
 }
 
-ML_INLINE stl::uint32_t LeastCommonMultiple(stl::uint32_t a, stl::uint32_t b) {
+ML_INLINE uint32_t LeastCommonMultiple(uint32_t a, uint32_t b) {
     return (a * b) / GreatestCommonDivisor(a, b);
 }
 
@@ -54,7 +54,7 @@ ML_INLINE stl::uint32_t LeastCommonMultiple(stl::uint32_t a, stl::uint32_t b) {
 //       http://fileadmin.cs.lth.se/cs/Personal/Tomas_Akenine-Moller/code/
 //       SSE code from http://www.codercorner.com/blog/?p=1118
 
-ML_INLINE stl::uint32_t TestClassIII(const v4f& e0V, const v4f& v0V, const v4f& v1V, const v4f& v2V, const v4f& extents) {
+ML_INLINE uint32_t TestClassIII(const v4f& e0V, const v4f& v0V, const v4f& v1V, const v4f& v2V, const v4f& extents) {
     v4f fe0ZYX_V = v4f_abs(e0V);
 
     v4f e0XZY_V = v4f_swizzle(e0V, 1, 2, 0, 3);
@@ -72,7 +72,7 @@ ML_INLINE stl::uint32_t TestClassIII(const v4f& e0V, const v4f& v0V, const v4f& 
     v4f minV = _mm_min_ps(_mm_min_ps(p0V, p1V), p2V);
     v4f maxV = _mm_max_ps(_mm_max_ps(p0V, p1V), p2V);
 
-    stl::uint32_t test = _mm_movemask_ps(_mm_cmpgt_ps(minV, radV));
+    uint32_t test = _mm_movemask_ps(_mm_cmpgt_ps(minV, radV));
     radV = _mm_sub_ps(_mm_setzero_ps(), radV);
     test |= _mm_movemask_ps(_mm_cmpgt_ps(radV, maxV));
 
@@ -82,7 +82,7 @@ ML_INLINE stl::uint32_t TestClassIII(const v4f& e0V, const v4f& v0V, const v4f& 
 ML_INLINE bool IsOverlapBoxTriangle(const float3& boxcenter, const float3& extents, const float3& p0, const float3& p1, const float3& p2) {
     v4f v0V = _mm_sub_ps(p0.xmm, boxcenter.xmm);
     v4f cV = v4f_abs(v0V);
-    stl::uint32_t test = _mm_movemask_ps(_mm_sub_ps(cV, extents.xmm));
+    uint32_t test = _mm_movemask_ps(_mm_sub_ps(cV, extents.xmm));
 
     if ((test & 7) == 7)
         return true;

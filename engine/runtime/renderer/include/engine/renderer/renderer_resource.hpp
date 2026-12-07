@@ -1,8 +1,8 @@
 #pragma once
-#include <../../../../stl/include/engine/stl/memory.hpp>
+#include <engine/stl/memory.hpp>
 
 namespace Engine::Renderer {
-  class RendererResource: public RefCounted {
+  class RendererResource: public stl::enable_intrusive_sharing {
     public:
       RendererResource() = default;
 

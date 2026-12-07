@@ -4,13 +4,13 @@
 // Scalar math
 //======================================================================================================================
 
-ML_INLINE stl::int32_t Snap(const stl::int32_t& x, const stl::int32_t& step) {
+ML_INLINE int32_t Snap(const int32_t& x, const int32_t& step) {
     ML_Assert(step > 0);
 
     return step * ((x + step - 1) / step);
 }
 
-ML_INLINE stl::uint32_t Snap(const stl::uint32_t& x, const stl::uint32_t& step) {
+ML_INLINE uint32_t Snap(const uint32_t& x, const uint32_t& step) {
     ML_Assert(step > 0);
 
     return step * ((x + step - 1) / step);
@@ -48,7 +48,7 @@ ML_INLINE double sign(double x) {
     return x == 0.0 ? 0.0 : (x < 0.0 ? -1.0 : 1.0);
 }
 
-ML_INLINE stl::int32_t sign(stl::int32_t x) {
+ML_INLINE int32_t sign(int32_t x) {
     return x == 0 ? 0 : (x < 0 ? -1 : 1);
 }
 
@@ -208,18 +208,18 @@ ML_INLINE v4i emu_mm_div_epx(const v4i& x, const v4i& y) {
     v4i r;
     T* pr = (T*)&r;
 
-    constexpr stl::size_t N = sizeof(x) / sizeof(T);
-    for (stl::size_t i = 0; i < N; i++)
+    constexpr size_t N = sizeof(x) / sizeof(T);
+    for (size_t i = 0; i < N; i++)
         pr[i] = px[i] / py[i];
 
     return r;
 }
 
 #    undef _mm_div_epi32
-#    define _mm_div_epi32(a, b) emu_mm_div_epx<stl::int32_t>(a, b)
+#    define _mm_div_epi32(a, b) emu_mm_div_epx<int32_t>(a, b)
 
 #    undef _mm_div_epu32
-#    define _mm_div_epu32(a, b) emu_mm_div_epx<stl::uint32_t>(a, b)
+#    define _mm_div_epu32(a, b) emu_mm_div_epx<uint32_t>(a, b)
 
 #endif
 

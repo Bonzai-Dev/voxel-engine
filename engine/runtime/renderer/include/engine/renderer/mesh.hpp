@@ -1,7 +1,7 @@
 #pragma once
-#include <../../../../stl/include/engine/stl/cstdint.hpp>
-#include <../../../../stl/include/engine/stl/string.hpp>
-#include <../../../../stl/include/engine/stl/vector.hpp>
+#include <engine/stl/cstdint.hpp>
+#include <engine/stl/string.hpp>
+#include <engine/stl/vector.hpp>
 #include <engine/math/math.hpp>
 
 namespace Engine::Renderer {

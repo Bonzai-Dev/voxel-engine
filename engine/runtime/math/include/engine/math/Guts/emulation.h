@@ -1,6 +1,6 @@
 #pragma once
 
-typedef stl::uint64_t v2i;
+typedef uint64_t v2i;
 typedef __m128d v2d;
 
 typedef __m128 v4f;
@@ -160,7 +160,7 @@ ML_INLINE int emu_mm_testnzc_si128(const __m128i& x, const __m128i& y) {
 
 // round
 
-template <stl::int32_t imm>
+template <int32_t imm>
 ML_INLINE __m128 emu_mm_round_ps(const __m128& x) {
     ML_Unused(x);
     ML_StaticAssertMsg(imm != imm, "Unsupported rounding mode!");
@@ -204,7 +204,7 @@ ML_INLINE __m128 emu_mm_round_ps<_MM_FROUND_CEIL | ML_ROUNDING_EXEPTIONS_MASK>(c
     return _mm_add_ps(rnd0, and0);
 }
 
-template <stl::int32_t imm>
+template <int32_t imm>
 ML_INLINE __m128d emu_mm_round_pd(const __m128d& x) {
     ML_Unused(x);
     ML_StaticAssertMsg(imm != imm, "Unsupported rounding mode!");
@@ -250,7 +250,7 @@ ML_INLINE __m128d emu_mm_round_pd<_MM_FROUND_CEIL | ML_ROUNDING_EXEPTIONS_MASK>(
 
 // dp
 
-template <stl::int32_t imm>
+template <int32_t imm>
 ML_INLINE __m128 emu_mm_dp_ps(const __m128& x, const __m128& y) {
     ML_Unused(x, y);
     ML_StaticAssertMsg(imm != imm, "Unsupported dp mode!");
@@ -293,8 +293,8 @@ ML_INLINE __m128 emu_mm_dp_ps<255>(const __m128& x, const __m128& y) {
 
 #    undef _mm_blend_ps
 #    undef _mm_blend_pd
-#    define _mm_blend_ps(a, b, mask) _mm_blendv_ps(a, b, _mm_castsi128_pd(_mm_set_epi64x(((stl::uint64_t(mask) >> 1ull) & 0x1ull) ? -1ll : 0ll, (stl::uint64_t(mask) & 0x1ull) ? -1ll : 0ll)))
-#    define _mm_blend_pd(a, b, mask) _mm_blendv_pd(a, b, _mm_castsi128_pd(_mm_set_epi64x(((stl::uint64_t(mask) >> 1ull) & 0x1ull) ? -1ll : 0ll, (stl::uint64_t(mask) & 0x1ull) ? -1ll : 0ll)))
+#    define _mm_blend_ps(a, b, mask) _mm_blendv_ps(a, b, _mm_castsi128_pd(_mm_set_epi64x(((uint64_t(mask) >> 1ull) & 0x1ull) ? -1ll : 0ll, (uint64_t(mask) & 0x1ull) ? -1ll : 0ll)))
+#    define _mm_blend_pd(a, b, mask) _mm_blendv_pd(a, b, _mm_castsi128_pd(_mm_set_epi64x(((uint64_t(mask) >> 1ull) & 0x1ull) ? -1ll : 0ll, (uint64_t(mask) & 0x1ull) ? -1ll : 0ll)))
 
 // mullo
 
@@ -320,18 +320,18 @@ ML_INLINE __m128i emu_mm_min_epx(const __m128i& x, const __m128i& y) {
     __m128i r;
     T* pr = (T*)&r;
 
-    constexpr stl::size_t N = sizeof(x) / sizeof(T);
-    for (stl::size_t i = 0; i < N; i++)
+    constexpr size_t N = sizeof(x) / sizeof(T);
+    for (size_t i = 0; i < N; i++)
         pr[i] = px[i] < py[i] ? px[i] : py[i];
 
     return r;
 }
 
 #    undef _mm_min_epi32
-#    define _mm_min_epi32(a, b) emu_mm_min_epx<stl::int32_t>(a, b)
+#    define _mm_min_epi32(a, b) emu_mm_min_epx<int32_t>(a, b)
 
 #    undef _mm_min_epu32
-#    define _mm_min_epu32(a, b) emu_mm_min_epx<stl::uint32_t>(a, b)
+#    define _mm_min_epu32(a, b) emu_mm_min_epx<uint32_t>(a, b)
 
 // max
 
@@ -343,18 +343,18 @@ ML_INLINE __m128i emu_mm_max_epx(const __m128i& x, const __m128i& y) {
     __m128i r;
     T* pr = (T*)&r;
 
-    constexpr stl::size_t N = sizeof(x) / sizeof(T);
-    for (stl::size_t i = 0; i < N; i++)
+    constexpr size_t N = sizeof(x) / sizeof(T);
+    for (size_t i = 0; i < N; i++)
         pr[i] = px[i] > py[i] ? px[i] : py[i];
 
     return r;
 }
 
 #    undef _mm_max_epi32
-#    define _mm_max_epi32(a, b) emu_mm_max_epx<stl::int32_t>(a, b)
+#    define _mm_max_epi32(a, b) emu_mm_max_epx<int32_t>(a, b)
 
 #    undef _mm_max_epu32
-#    define _mm_max_epu32(a, b) emu_mm_max_epx<stl::uint32_t>(a, b)
+#    define _mm_max_epu32(a, b) emu_mm_max_epx<uint32_t>(a, b)
 
 #endif
 
@@ -416,7 +416,7 @@ union M256_ALIGN(32) emu__m256i {
             type_128 res, tmp; \
             res = _mm_##func(a.m128[0]); \
             tmp = _mm_##func(a.m128[1]); \
-            *(((stl::int64_t*)&res) + 1) = *(stl::int64_t*)&tmp; \
+            *(((int64_t*)&res) + 1) = *(int64_t*)&tmp; \
             return (res); \
         }
 
@@ -429,7 +429,7 @@ union M256_ALIGN(32) emu__m256i {
         }
 
 #    define EMU_M256_IMPL2_M1I_SHIFT(type, func, shift_for_hi) \
-        ML_INLINE emu##type emu_mm256_##func(const emu##type& a, const stl::int32_t param) { \
+        ML_INLINE emu##type emu_mm256_##func(const emu##type& a, const int32_t param) { \
             emu##type res; \
             res.m128[0] = emu_mm_##func(a.m128[0], param & ((1 << shift_for_hi) - 1)); \
             res.m128[1] = emu_mm_##func(a.m128[1], param >> shift_for_hi); \
@@ -566,7 +566,7 @@ const __m128d sign_bits_pd = _mm_castsi128_pd(_mm_set_epi32(1 << 31, 0, 1 << 31,
 const __m128 sign_bits_ps = _mm_castsi128_ps(_mm_set1_epi32(1 << 31));
 
 #    define emu_mm_test_impl(op, sfx, vec_type) \
-        ML_INLINE stl::int32_t emu_mm_test##op##_##sfx(const vec_type& s1, const vec_type& s2) { \
+        ML_INLINE int32_t emu_mm_test##op##_##sfx(const vec_type& s1, const vec_type& s2) { \
             vec_type t1 = _mm_and_##sfx(s1, sign_bits_##sfx); \
             vec_type t2 = _mm_and_##sfx(s2, sign_bits_##sfx); \
             return _mm_test##op##_si128(_mm_cast##sfx##_si128(t1), _mm_cast##sfx##_si128(t2)); \
@@ -581,9 +581,9 @@ emu_mm_test_impl(c, ps, __m128);
 emu_mm_test_impl(nzc, ps, __m128);
 
 #    define emu_mm256_test_impl(prfx, op, sfx, sfx_impl, vec_type) \
-        ML_INLINE stl::int32_t emu_mm256_test##op##_##sfx(const vec_type& s1, const vec_type& s2) { \
-            stl::int32_t ret1 = prfx##_test##op##_##sfx_impl(s1.m128[0], s2.m128[0]); \
-            stl::int32_t ret2 = prfx##_test##op##_##sfx_impl(s1.m128[1], s2.m128[1]); \
+        ML_INLINE int32_t emu_mm256_test##op##_##sfx(const vec_type& s1, const vec_type& s2) { \
+            int32_t ret1 = prfx##_test##op##_##sfx_impl(s1.m128[0], s2.m128[0]); \
+            int32_t ret2 = prfx##_test##op##_##sfx_impl(s1.m128[1], s2.m128[1]); \
             return (ret1 && ret2); \
         };
 
@@ -599,7 +599,7 @@ emu_mm256_test_impl(emu_mm, z, ps, ps, emu__m256);
 emu_mm256_test_impl(emu_mm, c, ps, ps, emu__m256);
 emu_mm256_test_impl(emu_mm, nzc, ps, ps, emu__m256);
 
-template <stl::int32_t imm>
+template <int32_t imm>
 ML_INLINE __m128 emu_mm_cmp_ps(const __m128&, const __m128&) {
     return _mm_setzero_ps();
 }
@@ -754,7 +754,7 @@ ML_INLINE __m128 emu_mm_cmp_ps<_CMP_TRUE_US>(const __m128&, const __m128&) {
     return _mm_castsi128_ps(_mm_setr_epi32(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF));
 }
 
-template <stl::int32_t imm>
+template <int32_t imm>
 ML_INLINE __m128d emu_mm_cmp_pd(const __m128d&, const __m128d&) {
     return _mm_setzero_pd();
 }
@@ -937,15 +937,15 @@ EMU_M256_IMPL_M1_HL(__m128i, __m256d, cvttpd_epi32);
 EMU_M256_IMPL_M1_HL(__m128i, __m256d, cvtpd_epi32);
 EMU_M256_IMPL_M1_RET(__m256i, __m256, cvttps_epi32);
 
-ML_INLINE __m128 emu_mm256_extractf128_ps(const emu__m256& m1, const stl::int32_t offset) {
+ML_INLINE __m128 emu_mm256_extractf128_ps(const emu__m256& m1, const int32_t offset) {
     return m1.m128[offset];
 }
 
-ML_INLINE __m128d emu_mm256_extractf128_pd(const emu__m256d& m1, const stl::int32_t offset) {
+ML_INLINE __m128d emu_mm256_extractf128_pd(const emu__m256d& m1, const int32_t offset) {
     return m1.m128[offset];
 }
 
-ML_INLINE __m128i emu_mm256_extractf128_si256(const emu__m256i& m1, const stl::int32_t offset) {
+ML_INLINE __m128i emu_mm256_extractf128_si256(const emu__m256i& m1, const int32_t offset) {
     return m1.m128[offset];
 }
 
@@ -956,11 +956,11 @@ ML_INLINE void emu_mm256_zeroupper(void) {
 }
 
 ML_INLINE __m128 emu_mm_permutevar_ps(const __m128& a, __m128i control) {
-    stl::int32_t const* sel = (stl::int32_t const*)&control;
+    int32_t const* sel = (int32_t const*)&control;
     float const* src = (float const*)&a;
     M256_ALIGN(16) float dest[4];
 
-    for (stl::size_t i = 0; i < 4; i++)
+    for (size_t i = 0; i < 4; i++)
         dest[i] = src[3 & sel[i]];
 
     return (*(__m128*)dest);
@@ -969,11 +969,11 @@ ML_INLINE __m128 emu_mm_permutevar_ps(const __m128& a, __m128i control) {
 EMU_M256_IMPL2_M2T(__m256, __m256i, permutevar_ps);
 
 ML_INLINE __m128d emu_mm_permutevar_pd(const __m128d& a, const __m128i& control) {
-    stl::int64_t const* sel = (stl::int64_t const*)&control;
+    int64_t const* sel = (int64_t const*)&control;
     double const* src = (double const*)&a;
     M256_ALIGN(16) double dest[2];
 
-    for (stl::size_t i = 0; i < 2; i++)
+    for (size_t i = 0; i < 2; i++)
         dest[i] = src[(2 & sel[i]) >> 1];
 
     return (*(__m128d*)dest);
@@ -981,11 +981,11 @@ ML_INLINE __m128d emu_mm_permutevar_pd(const __m128d& a, const __m128i& control)
 
 EMU_M256_IMPL2_M2T(__m256d, __m256i, permutevar_pd);
 
-ML_INLINE __m128d emu_mm_permute_pd(const __m128d& a, stl::int32_t control) {
+ML_INLINE __m128d emu_mm_permute_pd(const __m128d& a, int32_t control) {
     double const* src = (double const*)&a;
     M256_ALIGN(16) double dest[2];
 
-    for (stl::size_t i = 0; i < 2; i++)
+    for (size_t i = 0; i < 2; i++)
         dest[i] = src[1 & (control >> i)];
 
     return (*(__m128d*)dest);
@@ -994,7 +994,7 @@ ML_INLINE __m128d emu_mm_permute_pd(const __m128d& a, stl::int32_t control) {
 EMU_M256_IMPL2_M1I_SHIFT(__m256d, permute_pd, 2);
 
 #    define emu_mm256_permute2f128_impl(name, m128_type, m256_type) \
-        ML_INLINE m256_type name(const m256_type& m1, const m256_type& m2, stl::int32_t control) { \
+        ML_INLINE m256_type name(const m256_type& m1, const m256_type& m2, int32_t control) { \
             m256_type res; \
             __m128 zero = _mm_setzero_ps(); \
             const m128_type param[4] = {m1.m128[0], m1.m128[1], m2.m128[0], m2.m128[1]}; \
@@ -1010,9 +1010,9 @@ emu_mm256_permute2f128_impl(emu_mm256_permute2f128_si256, __m128i, emu__m256i);
 
 #    define emu_mm_broadcast_impl(name, res_type, type) \
         ML_INLINE res_type name(type const* a) { \
-            const stl::size_t size = sizeof(res_type) / sizeof(type); \
+            const size_t size = sizeof(res_type) / sizeof(type); \
             M256_ALIGN(32) type res[size]; \
-            for (stl::size_t i = 0; i < size; i++) \
+            for (size_t i = 0; i < size; i++) \
                 res[i] = *a; \
             return (*(res_type*)&res); \
         }
@@ -1021,19 +1021,19 @@ emu_mm_broadcast_impl(emu_mm256_broadcast_ss, emu__m256, float);
 emu_mm_broadcast_impl(emu_mm_broadcast_sd, __m128, double) emu_mm_broadcast_impl(emu_mm256_broadcast_sd, emu__m256d, double);
 emu_mm_broadcast_impl(emu_mm256_broadcast_ps, emu__m256, __m128) emu_mm_broadcast_impl(emu_mm256_broadcast_pd, emu__m256d, __m128d);
 
-ML_INLINE emu__m256 emu_mm256_insertf128_ps(const emu__m256& a, const __m128& b, stl::int32_t offset) {
+ML_INLINE emu__m256 emu_mm256_insertf128_ps(const emu__m256& a, const __m128& b, int32_t offset) {
     emu__m256 t = a;
     t.m128[offset] = b;
     return t;
 }
 
-ML_INLINE emu__m256d emu_mm256_insertf128_pd(const emu__m256d& a, const __m128d& b, stl::int32_t offset) {
+ML_INLINE emu__m256d emu_mm256_insertf128_pd(const emu__m256d& a, const __m128d& b, int32_t offset) {
     emu__m256d t = a;
     t.m128[offset] = b;
     return t;
 }
 
-ML_INLINE emu__m256i emu_mm256_insertf128_si256(const emu__m256i& a, const __m128i& b, stl::int32_t offset) {
+ML_INLINE emu__m256i emu_mm256_insertf128_si256(const emu__m256i& a, const __m128i& b, int32_t offset) {
     emu__m256i t = a;
     t.m128[offset] = b;
     return t;
@@ -1073,41 +1073,41 @@ emu_mm_store_impl(storeu, si128, si256, __m256i, __m128i, emu__m256i);
 
 #    define emu_maskload_impl(name, vec_type, mask_vec_type, type, mask_type) \
         ML_INLINE vec_type name(type const* a, const mask_vec_type& mask) { \
-            const stl::size_t size_type = sizeof(type); \
-            const stl::size_t size = sizeof(vec_type) / size_type; \
+            const size_t size_type = sizeof(type); \
+            const size_t size = sizeof(vec_type) / size_type; \
             M256_ALIGN(32) type res[size]; \
             const mask_type* p_mask = (const mask_type*)&mask; \
             mask_type sign_bit = 1; \
             sign_bit <<= (8 * size_type - 1); \
-            for (stl::size_t i = 0; i < size; i++) \
+            for (size_t i = 0; i < size; i++) \
                 res[i] = (sign_bit & *(p_mask + i)) ? *(a + i) : 0; \
             return (*(vec_type*)&res); \
         }
 
 #    define emu_maskstore_impl(name, vec_type, mask_vec_type, type, mask_type) \
         ML_INLINE void name(type* a, const mask_vec_type& mask, const vec_type& data) { \
-            const stl::size_t size_type = sizeof(type); \
-            const stl::size_t size = sizeof(vec_type) / sizeof(type); \
+            const size_t size_type = sizeof(type); \
+            const size_t size = sizeof(vec_type) / sizeof(type); \
             type* p_data = (type*)&data; \
             const mask_type* p_mask = (const mask_type*)&mask; \
             mask_type sign_bit = 1; \
             sign_bit <<= (8 * size_type - 1); \
-            for (stl::size_t i = 0; i < size; i++) \
+            for (size_t i = 0; i < size; i++) \
                 if (*(p_mask + i) & sign_bit) \
                     *(a + i) = *(p_data + i); \
         }
 
-emu_maskload_impl(emu_mm256_maskload_pd, emu__m256d, emu__m256i, double, stl::int64_t);
-emu_maskstore_impl(emu_mm256_maskstore_pd, emu__m256d, emu__m256i, double, stl::int64_t);
+emu_maskload_impl(emu_mm256_maskload_pd, emu__m256d, emu__m256i, double, int64_t);
+emu_maskstore_impl(emu_mm256_maskstore_pd, emu__m256d, emu__m256i, double, int64_t);
 
-emu_maskload_impl(emu_mm_maskload_pd, __m128d, __m128i, double, stl::int64_t);
-emu_maskstore_impl(emu_mm_maskstore_pd, __m128d, __m128i, double, stl::int64_t);
+emu_maskload_impl(emu_mm_maskload_pd, __m128d, __m128i, double, int64_t);
+emu_maskstore_impl(emu_mm_maskstore_pd, __m128d, __m128i, double, int64_t);
 
-emu_maskload_impl(emu_mm256_maskload_ps, emu__m256, emu__m256i, float, stl::int32_t);
-emu_maskstore_impl(emu_mm256_maskstore_ps, emu__m256, emu__m256i, float, stl::int32_t);
+emu_maskload_impl(emu_mm256_maskload_ps, emu__m256, emu__m256i, float, int32_t);
+emu_maskstore_impl(emu_mm256_maskstore_ps, emu__m256, emu__m256i, float, int32_t);
 
-emu_maskload_impl(emu_mm_maskload_ps, __m128, __m128i, float, stl::int32_t);
-emu_maskstore_impl(emu_mm_maskstore_ps, __m128, __m128i, float, stl::int32_t);
+emu_maskload_impl(emu_mm_maskload_ps, __m128, __m128i, float, int32_t);
+emu_maskstore_impl(emu_mm_maskstore_ps, __m128, __m128i, float, int32_t);
 
 EMU_M256_IMPL_M1(__m256, movehdup_ps);
 EMU_M256_IMPL_M1(__m256, moveldup_ps);
@@ -1130,11 +1130,11 @@ EMU_M256_IMPL_M2(__m256, unpackhi_ps);
 EMU_M256_IMPL_M2(__m256d, unpacklo_pd);
 EMU_M256_IMPL_M2(__m256, unpacklo_ps);
 
-ML_INLINE stl::int32_t emu_mm256_movemask_pd(const emu__m256d& a) {
+ML_INLINE int32_t emu_mm256_movemask_pd(const emu__m256d& a) {
     return (_mm_movemask_pd(a.m128[1]) << 2) | _mm_movemask_pd(a.m128[0]);
 }
 
-ML_INLINE stl::int32_t emu_mm256_movemask_ps(const emu__m256& a) {
+ML_INLINE int32_t emu_mm256_movemask_ps(const emu__m256& a) {
     return (_mm_movemask_ps(a.m128[1]) << 4) | _mm_movemask_ps(a.m128[0]);
 }
 
@@ -1158,27 +1158,27 @@ ML_INLINE emu__m256 emu_mm256_set_ps(float a1, float a2, float a3, float a4, flo
     return emu__m256{{_mm_set_ps(a5, a6, a7, a8), _mm_set_ps(a1, a2, a3, a4)}};
 }
 
-ML_INLINE emu__m256i emu_mm256_set_epi8(stl::int8_t a1, stl::int8_t a2, stl::int8_t a3, stl::int8_t a4, stl::int8_t a5, stl::int8_t a6, stl::int8_t a7, stl::int8_t a8, stl::int8_t a9, stl::int8_t a10, stl::int8_t a11, stl::int8_t a12,
-    stl::int8_t a13, stl::int8_t a14, stl::int8_t a15, stl::int8_t a16, stl::int8_t a17, stl::int8_t a18, stl::int8_t a19, stl::int8_t a20, stl::int8_t a21, stl::int8_t a22, stl::int8_t a23, stl::int8_t a24, stl::int8_t a25, stl::int8_t a26,
-    stl::int8_t a27, stl::int8_t a28, stl::int8_t a29, stl::int8_t a30, stl::int8_t a31, stl::int8_t a32) {
+ML_INLINE emu__m256i emu_mm256_set_epi8(int8_t a1, int8_t a2, int8_t a3, int8_t a4, int8_t a5, int8_t a6, int8_t a7, int8_t a8, int8_t a9, int8_t a10, int8_t a11, int8_t a12,
+    int8_t a13, int8_t a14, int8_t a15, int8_t a16, int8_t a17, int8_t a18, int8_t a19, int8_t a20, int8_t a21, int8_t a22, int8_t a23, int8_t a24, int8_t a25, int8_t a26,
+    int8_t a27, int8_t a28, int8_t a29, int8_t a30, int8_t a31, int8_t a32) {
     return emu__m256i{{_mm_set_epi8(a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32),
         _mm_set_epi8(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16)}};
 }
 
-ML_INLINE emu__m256i emu_mm256_set_epi16(stl::int16_t a1, stl::int16_t a2, stl::int16_t a3, stl::int16_t a4, stl::int16_t a5, stl::int16_t a6, stl::int16_t a7, stl::int16_t a8, stl::int16_t a9, stl::int16_t a10, stl::int16_t a11,
-    stl::int16_t a12, stl::int16_t a13, stl::int16_t a14, stl::int16_t a15, stl::int16_t a16) {
+ML_INLINE emu__m256i emu_mm256_set_epi16(int16_t a1, int16_t a2, int16_t a3, int16_t a4, int16_t a5, int16_t a6, int16_t a7, int16_t a8, int16_t a9, int16_t a10, int16_t a11,
+    int16_t a12, int16_t a13, int16_t a14, int16_t a15, int16_t a16) {
     return emu__m256i{{_mm_set_epi16(a9, a10, a11, a12, a13, a14, a15, a16), _mm_set_epi16(a1, a2, a3, a4, a5, a6, a7, a8)}};
 }
 
-ML_INLINE emu__m256i emu_mm256_set_epi32(stl::int32_t a1, stl::int32_t a2, stl::int32_t a3, stl::int32_t a4, stl::int32_t a5, stl::int32_t a6, stl::int32_t a7, stl::int32_t a8) {
+ML_INLINE emu__m256i emu_mm256_set_epi32(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, int32_t a8) {
     return emu__m256i{{_mm_set_epi32(a5, a6, a7, a8), _mm_set_epi32(a1, a2, a3, a4)}};
 }
 
-ML_INLINE __m128i emu_mm_set_epi64x(stl::int64_t a, stl::int64_t b) {
+ML_INLINE __m128i emu_mm_set_epi64x(int64_t a, int64_t b) {
     return _mm_set_epi64x(a, b);
 }
 
-ML_INLINE emu__m256i emu_mm256_set_epi64x(stl::int64_t a1, stl::int64_t a2, stl::int64_t a3, stl::int64_t a4) {
+ML_INLINE emu__m256i emu_mm256_set_epi64x(int64_t a1, int64_t a2, int64_t a3, int64_t a4) {
     return emu__m256i{{emu_mm_set_epi64x(a3, a4), emu_mm_set_epi64x(a1, a2)}};
 }
 
@@ -1190,39 +1190,39 @@ ML_INLINE emu__m256 emu_mm256_setr_ps(float a1, float a2, float a3, float a4, fl
     return emu__m256{{_mm_setr_ps(a1, a2, a3, a4), _mm_setr_ps(a5, a6, a7, a8)}};
 }
 
-ML_INLINE emu__m256i emu_mm256_setr_epi8(stl::int8_t a1, stl::int8_t a2, stl::int8_t a3, stl::int8_t a4, stl::int8_t a5, stl::int8_t a6, stl::int8_t a7, stl::int8_t a8, stl::int8_t a9, stl::int8_t a10, stl::int8_t a11, stl::int8_t a12,
-    stl::int8_t a13, stl::int8_t a14, stl::int8_t a15, stl::int8_t a16, stl::int8_t a17, stl::int8_t a18, stl::int8_t a19, stl::int8_t a20, stl::int8_t a21, stl::int8_t a22, stl::int8_t a23, stl::int8_t a24, stl::int8_t a25, stl::int8_t a26,
-    stl::int8_t a27, stl::int8_t a28, stl::int8_t a29, stl::int8_t a30, stl::int8_t a31, stl::int8_t a32) {
+ML_INLINE emu__m256i emu_mm256_setr_epi8(int8_t a1, int8_t a2, int8_t a3, int8_t a4, int8_t a5, int8_t a6, int8_t a7, int8_t a8, int8_t a9, int8_t a10, int8_t a11, int8_t a12,
+    int8_t a13, int8_t a14, int8_t a15, int8_t a16, int8_t a17, int8_t a18, int8_t a19, int8_t a20, int8_t a21, int8_t a22, int8_t a23, int8_t a24, int8_t a25, int8_t a26,
+    int8_t a27, int8_t a28, int8_t a29, int8_t a30, int8_t a31, int8_t a32) {
     return emu__m256i{{_mm_setr_epi8(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16),
         _mm_setr_epi8(a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32)}};
 }
 
-ML_INLINE emu__m256i emu_mm256_setr_epi16(stl::int16_t a1, stl::int16_t a2, stl::int16_t a3, stl::int16_t a4, stl::int16_t a5, stl::int16_t a6, stl::int16_t a7, stl::int16_t a8, stl::int16_t a9, stl::int16_t a10, stl::int16_t a11,
-    stl::int16_t a12, stl::int16_t a13, stl::int16_t a14, stl::int16_t a15, stl::int16_t a16) {
+ML_INLINE emu__m256i emu_mm256_setr_epi16(int16_t a1, int16_t a2, int16_t a3, int16_t a4, int16_t a5, int16_t a6, int16_t a7, int16_t a8, int16_t a9, int16_t a10, int16_t a11,
+    int16_t a12, int16_t a13, int16_t a14, int16_t a15, int16_t a16) {
     return emu__m256i{{_mm_setr_epi16(a1, a2, a3, a4, a5, a6, a7, a8), _mm_setr_epi16(a9, a10, a11, a12, a13, a14, a15, a16)}};
 }
 
-ML_INLINE emu__m256i emu_mm256_setr_epi32(stl::int32_t a1, stl::int32_t a2, stl::int32_t a3, stl::int32_t a4, stl::int32_t a5, stl::int32_t a6, stl::int32_t a7, stl::int32_t a8) {
+ML_INLINE emu__m256i emu_mm256_setr_epi32(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, int32_t a8) {
     return emu__m256i{{_mm_setr_epi32(a1, a2, a3, a4), _mm_setr_epi32(a5, a6, a7, a8)}};
 }
 
-ML_INLINE emu__m256i emu_mm256_setr_epi64x(stl::int64_t a1, stl::int64_t a2, stl::int64_t a3, stl::int64_t a4) {
+ML_INLINE emu__m256i emu_mm256_setr_epi64x(int64_t a1, int64_t a2, int64_t a3, int64_t a4) {
     return emu__m256i{{emu_mm_set_epi64x(a2, a1), emu_mm_set_epi64x(a4, a3)}};
 }
 
 EMU_M256_IMPL_M1P_DUP(__m256d, double, set1_pd);
 EMU_M256_IMPL_M1P_DUP(__m256, float, set1_ps);
-EMU_M256_IMPL_M1P_DUP(__m256i, stl::int8_t, set1_epi8);
-EMU_M256_IMPL_M1P_DUP(__m256i, stl::int16_t, set1_epi16);
-EMU_M256_IMPL_M1P_DUP(__m256i, stl::int32_t, set1_epi32);
+EMU_M256_IMPL_M1P_DUP(__m256i, int8_t, set1_epi8);
+EMU_M256_IMPL_M1P_DUP(__m256i, int16_t, set1_epi16);
+EMU_M256_IMPL_M1P_DUP(__m256i, int32_t, set1_epi32);
 
-ML_INLINE emu__m256i emu_mm256_set1_epi64x(stl::int64_t a) {
-    stl::int64_t res[4] = {a, a, a, a};
+ML_INLINE emu__m256i emu_mm256_set1_epi64x(int64_t a) {
+    int64_t res[4] = {a, a, a, a};
     return *((emu__m256i*)res);
 }
 
 /*
- * Support intrinsics to do stl::vector type casts. These intrinsics do not introduce
+ * Support intrinsics to do vector type casts. These intrinsics do not introduce
  * extra moves to generated code. When cast is done from a 128 to 256-bit type
  * the low 128 bits of the 256-bit result contain source parameter value; the
  * upper 128 bits of the result are undefined
@@ -1656,14 +1656,14 @@ typedef __m256d v4d;
 
 template <typename T>
 ML_INLINE T emu_T_sllv_epi32(const T& x, const T& y) {
-    const stl::uint32_t* px = (stl::uint32_t*)&x;
-    const stl::uint32_t* py = (stl::uint32_t*)&y;
+    const uint32_t* px = (uint32_t*)&x;
+    const uint32_t* py = (uint32_t*)&y;
 
     T r;
-    stl::uint32_t* pr = (stl::uint32_t*)&r;
+    uint32_t* pr = (uint32_t*)&r;
 
-    constexpr stl::size_t N = sizeof(x) / sizeof(stl::uint32_t);
-    for (stl::size_t i = 0; i < N; i++)
+    constexpr size_t N = sizeof(x) / sizeof(uint32_t);
+    for (size_t i = 0; i < N; i++)
         pr[i] = px[i] << py[i];
 
     return r;
@@ -1671,20 +1671,20 @@ ML_INLINE T emu_T_sllv_epi32(const T& x, const T& y) {
 
 template <typename T>
 ML_INLINE T emu_T_srlv_epi32(const T& x, const T& y) {
-    const stl::uint32_t* px = (stl::uint32_t*)&x;
-    const stl::uint32_t* py = (stl::uint32_t*)&y;
+    const uint32_t* px = (uint32_t*)&x;
+    const uint32_t* py = (uint32_t*)&y;
 
     T r;
-    stl::uint32_t* pr = (stl::uint32_t*)&r;
+    uint32_t* pr = (uint32_t*)&r;
 
-    constexpr stl::size_t N = sizeof(x) / sizeof(stl::uint32_t);
-    for (stl::size_t i = 0; i < N; i++)
+    constexpr size_t N = sizeof(x) / sizeof(uint32_t);
+    for (size_t i = 0; i < N; i++)
         pr[i] = px[i] >> py[i];
 
     return r;
 }
 
-ML_INLINE v4d emu_mm256_permute4x64_pd(const v4d& x, stl::int32_t imm) {
+ML_INLINE v4d emu_mm256_permute4x64_pd(const v4d& x, int32_t imm) {
     ML_Assert(imm >= 0 && imm <= 0xFF);
 
     v4d r;

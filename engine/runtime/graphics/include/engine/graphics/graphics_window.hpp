@@ -1,18 +1,18 @@
 #pragma once
-#include <../../../../stl/include/engine/stl/cstdint.hpp>
-#include <engine/core/string.hpp>
-#include <../../../../stl/include/engine/stl/memory.hpp>
+#include <engine/stl/cstdint.hpp>
+#include <engine/stl/string.hpp>
+#include <engine/stl/memory.hpp>
 #include <engine/application/platform_window.hpp>
 #include "NRIDescs.h"
 
 namespace Engine::Application {
-  class GraphicsWindow: public RefCounted {
+  class GraphicsWindow: public stl::enable_intrusive_sharing {
     public:
       explicit GraphicsWindow(const WindowOptions& options);
 
-      void setNativeWindow(const SharedPtr<PlatformWindow> &nativeWindow);
+      void setNativeWindow(const stl::intrusive_shared_ptr<PlatformWindow> &nativeWindow);
 
-      SharedPtr<PlatformWindow> getNativeWindow() const;
+      stl::intrusive_shared_ptr<PlatformWindow> getNativeWindow() const;
 
       const stl::string &getTitle() const { return title; }
 
@@ -43,7 +43,7 @@ namespace Engine::Application {
       void restore() const;
 
     private:
-      SharedPtr<PlatformWindow> nativeWindow;
+      stl::intrusive_shared_ptr<PlatformWindow> nativeWindow;
 
       stl::string title;
 

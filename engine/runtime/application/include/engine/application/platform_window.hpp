@@ -1,7 +1,7 @@
 #pragma once
-#include <../../../../stl/include/engine/stl/cstdint.hpp>
-#include <../../../../stl/include/engine/stl/string.hpp>
-#include <../../../../stl/include/engine/stl/memory.hpp>
+#include <engine/stl/cstdint.hpp>
+#include <engine/stl/string.hpp>
+#include <engine/stl/memory.hpp>
 #include <NRIDescs.h>
 #include <Extensions/NRISwapChain.h>
 
@@ -19,7 +19,7 @@ namespace Engine::Application {
     bool resizable = true;
   };
 
-  class PlatformWindow: public RefCounted {
+  class PlatformWindow: public stl::enable_intrusive_sharing {
     public:
       explicit PlatformWindow(
         const WindowOptions &windowOptions
@@ -35,11 +35,11 @@ namespace Engine::Application {
 
       ~PlatformWindow() override;
 
-      stl::uint32_t getPixelWidth() const;
-      stl::uint32_t getPixelHeight() const;
+      uint32_t getPixelWidth() const;
+      uint32_t getPixelHeight() const;
 
-      stl::uint32_t getWindowWidth() const;
-      stl::uint32_t getWindowHeight() const;
+      uint32_t getWindowWidth() const;
+      uint32_t getWindowHeight() const;
 
       /* Returns the content scale of the display */
       float getDPIScaleFactor() const;
@@ -50,7 +50,7 @@ namespace Engine::Application {
       void minimize() const;
       void maximize() const;
 
-      void resize(stl::uint32_t width, stl::uint32_t height) const;
+      void resize(uint32_t width, uint32_t height) const;
       void restore() const;
 
       void *getHandle() const { return window; }

@@ -1,7 +1,7 @@
 #include <memory>
 #include <utility>
-#include <engine/core/cstddef.hpp>
-#include <../../stl/include/engine/stl/cstdint.hpp>
+#include <engine/stl/cstddef.hpp>
+#include <engine/stl/cstdint.hpp>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_video.h>

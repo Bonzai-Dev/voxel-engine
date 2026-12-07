@@ -3,12 +3,13 @@
 #include <engine/graphics/graphics_application.hpp>
 #include <engine/graphics/graphics_window.hpp>
 #include <engine/game/game_viewport_manager.hpp>
-#include <../../engine/runtime/stl/include/engine/stl/memory.hpp>
+#include <engine/stl/memory.hpp>
 #include <engine/renderer/scene_renderer.hpp>
 #include <engine/renderer/ui_renderer.hpp>
-#include <engine/ecs/component_manager.hpp>
-#include <engine/ecs/entity_manager.hpp>
-#include <../../engine/runtime/stl/include/engine/stl/cstdint.hpp>
+// #include <engine/ecs/component_manager.hpp>
+// #include <engine/ecs/entity_manager.hpp>
+#include <engine/stl/cstdint.hpp>
+#include <engine/ecs/registry.hpp>
 
 struct Velocity {
   int x, y;
@@ -17,13 +18,16 @@ struct Velocity {
 using namespace Engine;
 
 int main() {
-  ECS::ComponentManager componentManager;
+  // ECS::Registry registry;
+  // ECS::entity_type entity = registry.create();
 
-  stl::uint32_t velocityComponent = componentManager.registerType<Velocity>();
-
-  ECS::EntityManager entityManager;
-
-  ECS::Entity object = entityManager.create<Velocity>();
+  // ECS::ComponentManager componentManager;
+  //
+  // stl::uint32_t velocityComponent = componentManager.registerType<Velocity>();
+  //
+  // ECS::EntityManager entityManager;
+  //
+  // ECS::Entity object = entityManager.create<Velocity>();
 
   // entityManager.get<Velocity>(object);
 
@@ -34,9 +38,9 @@ int main() {
   //   exitRequested = true;
   // });
   //
-  // const auto rendererContext = Engine::SharedPtr<Engine::Renderer::RendererContext>::create();
-  // const auto sceneRenderer = Engine::SharedPtr<Engine::Renderer::SceneRenderer>::create(rendererContext);
-  // const auto uiRenderer = Engine::SharedPtr<Engine::Renderer::UIRenderer>::create(rendererContext);
+  // const auto rendererContext = Engine::stl::intrusive_shared_ptr<Engine::Renderer::RendererContext>::create();
+  // const auto sceneRenderer = Engine::stl::intrusive_shared_ptr<Engine::Renderer::SceneRenderer>::create(rendererContext);
+  // const auto uiRenderer = Engine::stl::intrusive_shared_ptr<Engine::Renderer::UIRenderer>::create(rendererContext);
   //
   // const auto application = Engine::Application::GraphicsApplication(rendererContext);
   //
@@ -51,7 +55,7 @@ int main() {
   //   windowOptions.fullScreen = true;
   //   windowOptions.resizable = true;
   //
-  //   const auto window = application.addWindow(Engine::SharedPtr<Engine::Application::GraphicsWindow>::create(windowOptions), true);
+  //   const auto window = application.addWindow(Engine::stl::intrusive_shared_ptr<Engine::Application::GraphicsWindow>::create(windowOptions), true);
   //
   //   viewportManager.createViewport(window);
   //

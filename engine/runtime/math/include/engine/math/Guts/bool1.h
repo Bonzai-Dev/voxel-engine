@@ -3,10 +3,10 @@
 #pragma once
 
 struct bool2 {
-    stl::int32_t mask;
+    int32_t mask;
 
 public:
-    ML_INLINE bool2(stl::int32_t m)
+    ML_INLINE bool2(int32_t m)
         : mask(m) {
     }
 
@@ -17,10 +17,10 @@ public:
 };
 
 struct bool3 {
-    stl::int32_t mask;
+    int32_t mask;
 
 public:
-    ML_INLINE bool3(stl::int32_t m)
+    ML_INLINE bool3(int32_t m)
         : mask(m) {
     }
 
@@ -31,10 +31,10 @@ public:
 };
 
 struct bool4 {
-    stl::int32_t mask;
+    int32_t mask;
 
 public:
-    ML_INLINE bool4(stl::int32_t m)
+    ML_INLINE bool4(int32_t m)
         : mask(m) {
     }
 

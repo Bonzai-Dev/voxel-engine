@@ -13,7 +13,7 @@ namespace Engine::Application {
     return this->nativeWindow->getFormat();
   }
 
-  void GraphicsWindow::setNativeWindow(const SharedPtr<PlatformWindow> &window) {
+  void GraphicsWindow::setNativeWindow(const stl::intrusive_shared_ptr<PlatformWindow> &window) {
     this->nativeWindow = window;
   }
 
@@ -63,7 +63,7 @@ namespace Engine::Application {
     nativeWindow->restore();
   }
 
-  SharedPtr<PlatformWindow> GraphicsWindow::getNativeWindow() const {
+  stl::intrusive_shared_ptr<PlatformWindow> GraphicsWindow::getNativeWindow() const {
     return nativeWindow;
   }
 }

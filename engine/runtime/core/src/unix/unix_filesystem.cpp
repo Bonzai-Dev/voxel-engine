@@ -1,8 +1,10 @@
 #include <fstream>
-#include <engine/core/filesystem.hpp>
+#include <engine/stl/vector.hpp>
 #include <engine/core/logging.hpp>
 #include <engine/core/assert.hpp>
+#include <engine/core/filesystem.hpp>
 #include <engine/core/unix/unix_filesystem.hpp>
+#include <engine/stl/cstdint.hpp>
 
 namespace Engine::Core::FileSystem {
   stl::vector<stl::byte> readBytes(const Path& filepath) {
@@ -16,7 +18,7 @@ namespace Engine::Core::FileSystem {
     stream.seekg(0, std::ios::beg);
     auto size = end - stream.tellg();
 
-    buffer.resize(static_cast<stl::uint32_t>(size));
+    buffer.resize(static_cast<uint32_t>(size));
     stream.read(reinterpret_cast<char*>(buffer.data()), static_cast<std::streamsize>(buffer.size()));
     stream.close();
 

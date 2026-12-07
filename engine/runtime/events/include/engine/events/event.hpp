@@ -7,8 +7,8 @@
 #include <map>
 #include <queue>
 #include <typeindex>
-#include <../../../../stl/include/engine/stl/cstdint.hpp>
-#include <../../../../stl/include/engine/stl/vector.hpp>
+#include <engine/stl/cstdint.hpp>
+#include <engine/stl/vector.hpp>
 
 namespace Engine::Events {
   enum class EventType {
